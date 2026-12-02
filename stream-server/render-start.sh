@@ -792,6 +792,52 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 )); then
     printf "file '%s'\\n" "$CHANNEL_IDENT_VIDEO" >> "$PLAYLIST_FILE"
   done
   echo "Плашки «Далее в эфире» и фирменные перебивки включены в общий эфирный плейлист."
+  # Rebuild the guide from the exact assembled playlist, measuring each clip
+  # with ffprobe. This includes real idents, cards and promo durations.
+  SCHEDULE_ITEMS_TMP="/tmp/multik-tv-schedule-items.json"
+  SCHEDULE_CYCLE_SECONDS=0
+  SCHEDULE_INDEX=0
+  printf '[' > "$SCHEDULE_ITEMS_TMP"
+  SCHEDULE_FIRST=1
+  while IFS= read -r playlist_line; do
+    [[ "$playlist_line" == file\ \'*\' ]] || continue
+    playlist_clip="${playlist_line#file \' }"
+    playlist_clip="${playlist_line#file \'}"
+    playlist_clip="${playlist_clip%\'}"
+    clip_duration="$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$playlist_clip" 2>/dev/null || printf '0')"
+    clip_seconds="$(awk -v d="$clip_duration" 'BEGIN { if (d !~ /^[0-9]+([.][0-9]+)?$/) d=0; printf "%d", d+0.5 }')"
+    if [[ "$playlist_clip" =~ /multik-tv-rated-([0-9]+)\.mp4$ ]]; then
+      SCHEDULE_INDEX="${BASH_REMATCH[1]}"
+      source_index=$((SCHEDULE_INDEX - 1))
+      schedule_programme="${PROGRAM_ITEMS[$source_index]}"
+      schedule_title="${schedule_programme##*/}"
+      schedule_title="${schedule_title%.*}"
+      schedule_title="${schedule_title//_/ }"
+      schedule_title="${schedule_title//-/ }"
+      schedule_title="${schedule_title#00-dialogue-}"
+      schedule_rating="$(programme_rating_for "$schedule_programme")"
+      (( SCHEDULE_FIRST )) || printf ',' >> "$SCHEDULE_ITEMS_TMP"
+      SCHEDULE_FIRST=0
+      jq -cn \
+        --arg title "$schedule_title" \
+        --arg file "${schedule_programme##*/}" \
+        --arg rating "$schedule_rating" \
+        --argjson startOffsetSeconds "$SCHEDULE_CYCLE_SECONDS" \
+        --argjson durationSeconds "$clip_seconds" \
+        '{title:$title,file:$file,rating:$rating,startOffsetSeconds:$startOffsetSeconds,durationSeconds:$durationSeconds}' \
+        >> "$SCHEDULE_ITEMS_TMP"
+    fi
+    SCHEDULE_CYCLE_SECONDS=$((SCHEDULE_CYCLE_SECONDS + clip_seconds))
+  done < "$PLAYLIST_FILE"
+  printf ']' >> "$SCHEDULE_ITEMS_TMP"
+  jq -n \
+    --arg generatedAt "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" \
+    --arg timezone "$TZ" \
+    --argjson cycleDurationSeconds "$SCHEDULE_CYCLE_SECONDS" \
+    --slurpfile items "$SCHEDULE_ITEMS_TMP" \
+    '{generatedAt:$generatedAt,timezone:$timezone,cycleDurationSeconds:$cycleDurationSeconds,items:$items[0]}' \
+    > "$SCHEDULE_FILE"
+  echo "SCHEDULE: exact playlist timeline rebuilt with $((SCHEDULE_INDEX)) programme entries; cycle $SCHEDULE_CYCLE_SECONDS seconds."
   echo "Собираю единый MP4-файл, чтобы FFmpeg не перезапускал RTMP при переходе между выпусками."
   COMBINED_FILE="/tmp/multik-tv-continuous.mp4"
   rm -f "$COMBINED_FILE"
@@ -832,6 +878,9 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 )); then
   restart_delay=2
   while kill -0 "$SRS_PID" 2>/dev/null; do
     write_health "starting" "Starting continuous MP4 publisher"
+    schedule_cycle_started="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+    jq --arg cycleStartedAt "$schedule_cycle_started" '. + {cycleStartedAt:$cycleStartedAt}' "$SCHEDULE_FILE" > "$SCHEDULE_FILE.tmp" && mv "$SCHEDULE_FILE.tmp" "$SCHEDULE_FILE"
+    echo "SCHEDULE: cycle start anchored at $schedule_cycle_started."
     scheduled_weather_date=""
     result=0
     ffmpeg -hide_banner -nostdin -loglevel info -report -re -stream_loop -1 -i "$COMBINED_FILE" \
