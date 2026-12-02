@@ -1,40 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 900 900">
 <defs>
-  <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#24b8ee"/>
-    <stop offset=".48" stop-color="#7860e8"/>
-    <stop offset="1" stop-color="#f05b9b"/>
-  </linearGradient>
-  <linearGradient id="tv" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#fff4a7"/>
-    <stop offset="1" stop-color="#ffad36"/>
-  </linearGradient>
-  <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
-    <feGaussianBlur in="SourceAlpha" stdDeviation="8" result="blur"/>
-    <feOffset dy="7" result="offset"/>
-    <feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer>
-    <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
-  </filter>
-  <linearGradient id="rainbow" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#ffcf4b"/><stop offset=".25" stop-color="#ff6e9e"/>
-    <stop offset=".5" stop-color="#8c79f0"/><stop offset=".75" stop-color="#42c9e8"/>
-    <stop offset="1" stop-color="#63d89b"/>
-  </linearGradient>
+  <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#24b8ee"/><stop offset=".48" stop-color="#7860e8"/><stop offset="1" stop-color="#f05b9b"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4a7"/><stop offset="1" stop-color="#ffad36"/></linearGradient>
+  <linearGradient id="rainbow" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffcf4b"/><stop offset=".25" stop-color="#ff6e9e"/><stop offset=".5" stop-color="#8c79f0"/><stop offset=".75" stop-color="#42c9e8"/><stop offset="1" stop-color="#63d89b"/></linearGradient>
+  <filter id="shadow" x="-25%" y="-25%" width="150%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="12" result="blur"/><feOffset dy="10" result="offset"/><feComponentTransfer><feFuncA type="linear" slope=".32"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
+<circle cx="450" cy="450" r="390" fill="#171044" opacity=".18"/>
+<path d="M170 330 Q450 80 730 330" fill="none" stroke="url(#rainbow)" stroke-width="34" stroke-linecap="round"/>
+<path d="M450 112 l26 53 59 9 -43 42 10 59 -52 -28 -53 28 10 -59 -43 -42 59 -9z" fill="#ffe27d" stroke="#fff" stroke-width="7"/>
 <g filter="url(#shadow)">
-  <path d="M190 102 Q245 25 320 70" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round"/>
-  <path d="M580 70 Q655 25 710 102" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round"/>
-  <path d="M165 100 Q450 -35 735 100" fill="none" stroke="url(#rainbow)" stroke-width="19" stroke-linecap="round"/>
-  <path d="M450 28 l13 27 30 4 -22 21 5 30 -26 -14 -27 14 6 -30 -22 -21 30 -4z" fill="#ffe27d" stroke="#fff" stroke-width="4"/>
-  <rect x="64" y="116" width="772" height="186" rx="72" fill="url(#sky)" stroke="#fff" stroke-width="13"/>
-  <rect x="79" y="131" width="742" height="156" rx="58" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5"/>
-  <text x="450" y="222" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="90" font-weight="900" letter-spacing="-4" fill="#fff" stroke="#17315d" stroke-width="10" paint-order="stroke" filter="url(#shadow)">МУЛЬТИК</text>
-  <text x="450" y="279" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="43" font-weight="900" letter-spacing="8" fill="url(#tv)" stroke="#17315d" stroke-width="5" paint-order="stroke">ТЕЛЕВИДЕНИЕ</text>
-  <circle cx="770" cy="92" r="33" fill="#ffcf4b" stroke="#fff" stroke-width="7"/>
-  <path d="M760 74 L789 92 L760 110 Z" fill="#fff"/>
-  <path d="M116 345 Q450 390 784 345" fill="none" stroke="url(#rainbow)" stroke-width="14" stroke-linecap="round"/>
-  <text x="450" y="386" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" letter-spacing="2" fill="#fff">ВМЕСТЕ ИНТЕРЕСНЕЕ</text>
-  <path d="M100 45 l8 18 20 3 -15 13 4 20 -17 -10 -18 10 4 -20 -14 -13 19 -3z" fill="#ffe27d"/>
-  <path d="M800 28 l7 16 18 3 -13 12 3 18 -15 -9 -16 9 3 -18 -13 -12 18 -3z" fill="#ffe27d"/>
+  <rect x="55" y="300" width="790" height="300" rx="105" fill="url(#sky)" stroke="#fff" stroke-width="18"/>
+  <rect x="76" y="321" width="748" height="258" rx="86" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="7"/>
+  <text x="450" y="455" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="108" font-weight="900" letter-spacing="-5" fill="#fff" stroke="#17315d" stroke-width="12" paint-order="stroke">МУЛЬТИК ТВ</text>
+  <text x="450" y="530" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="38" font-weight="800" letter-spacing="5" fill="url(#gold)" stroke="#17315d" stroke-width="5" paint-order="stroke">ВМЕСТЕ ИНТЕРЕСНЕЕ</text>
+  <circle cx="760" cy="285" r="52" fill="#ffcf4b" stroke="#fff" stroke-width="10"/>
+  <path d="M745 255 L790 285 L745 315 Z" fill="#fff"/>
 </g>
+<path d="M160 660 Q450 735 740 660" fill="none" stroke="url(#rainbow)" stroke-width="20" stroke-linecap="round"/>
+<path d="M145 210 l13 29 32 5 -23 22 6 32 -28 -15 -29 15 6 -32 -23 -22 32 -5z" fill="#ffe27d"/>
+<path d="M755 195 l11 24 27 4 -20 19 5 27 -23 -13 -24 13 5 -27 -20 -19 27 -4z" fill="#ffe27d"/>
+<circle cx="170" cy="735" r="13" fill="#53c8ee"/><circle cx="730" cy="735" r="13" fill="#ff6e9e"/>
 </svg>
