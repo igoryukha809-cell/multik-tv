@@ -121,7 +121,7 @@ programme_rating_for() {
     rating="$(tr -d '[:space:]' < "$rating_file")"
   fi
   case "$rating" in
-    "0+"|"6+"|"12+"|"16+"|"18+") printf '%s' "$rating" ;;
+    "0+"|"6+"|"12+") printf '%s' "$rating" ;;
     *) printf '%s' "ВОЗРАСТ НЕ УКАЗАН" ;;
   esac
 }
@@ -133,8 +133,6 @@ make_rated_programme() {
   case "$rating" in
     "6+") badge_color="0x2389bd" ;;
     "12+") badge_color="0x7652b7" ;;
-    "16+") badge_color="0xd18a28" ;;
-    "18+") badge_color="0xb83d45" ;;
   esac
   ffmpeg -hide_banner -nostdin -loglevel warning -y -i "$source" \
     -map 0:v:0 -map 0:a:0? \
