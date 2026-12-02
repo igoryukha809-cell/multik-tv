@@ -65,7 +65,7 @@ make_show() {
 
   ffmpeg -hide_banner -nostdin -loglevel error -y \
     -f lavfi -i "color=c=$background:s=1280x720:r=25:d=36" \
-    -f lavfi -i "anullsrc=r=44100:cl=stereo:d=36" \
+    -f lavfi -i "anullsrc=r=44100:cl=stereo" \
     -i "$narration_audio" \
     -filter_complex "[1:a][2:a]amix=inputs=2:duration=first:dropout_transition=0[a]" \
     -vf "drawbox=x='60+35*sin(t*0.8)':y=35:w=1160:h=650:color=$accent@0.16:t=fill,drawbox=x='100+70*sin(t*1.1)':y=520:w=150:h=150:color=$accent@0.45:t=fill,drawbox=x='1000+55*cos(t*0.9)':y=90:w=90:h=90:color=white@0.22:t=fill,drawtext=fontfile=$FONT:textfile=$title_file:fontcolor=white:fontsize=58:x=(w-text_w)/2:y=105:shadowcolor=black@0.45:shadowx=3:shadowy=3,drawtext=fontfile=$FONT:textfile=$f1:fontcolor=white:fontsize=46:line_spacing=18:x=(w-text_w)/2:y=300:box=1:boxcolor=black@0.28:boxborderw=28:enable='between(t,0,12)',drawtext=fontfile=$FONT:textfile=$f2:fontcolor=white:fontsize=46:line_spacing=18:x=(w-text_w)/2:y=300:box=1:boxcolor=black@0.28:boxborderw=28:enable='between(t,12,24)',drawtext=fontfile=$FONT:textfile=$f3:fontcolor=white:fontsize=46:line_spacing=18:x=(w-text_w)/2:y=300:box=1:boxcolor=black@0.28:boxborderw=28:enable='between(t,24,36)',drawtext=fontfile=$FONT:text='МУЛЬТИК ТВ  •  УЗНАЁМ МИР ВМЕСТЕ':fontcolor=white@0.9:fontsize=22:x=(w-text_w)/2:y=650" \
