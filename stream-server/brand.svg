@@ -1,17 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420">
 <defs>
-  <linearGradient id="rainbow" x1="0" y1="0" x2="1" y2="0">
-    <stop offset="0" stop-color="#ff5f9e"/><stop offset=".25" stop-color="#ffcf4b"/>
-    <stop offset=".5" stop-color="#66d5a7"/><stop offset=".75" stop-color="#53c8ee"/>
-    <stop offset="1" stop-color="#9475e8"/>
+  <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#24b8ee"/>
+    <stop offset=".48" stop-color="#7860e8"/>
+    <stop offset="1" stop-color="#f05b9b"/>
   </linearGradient>
-  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+  <linearGradient id="tv" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff4a7"/>
+    <stop offset="1" stop-color="#ffad36"/>
+  </linearGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="8" result="blur"/>
+    <feOffset dy="7" result="offset"/>
+    <feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer>
+    <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <linearGradient id="rainbow" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#ffcf4b"/><stop offset=".25" stop-color="#ff6e9e"/>
+    <stop offset=".5" stop-color="#8c79f0"/><stop offset=".75" stop-color="#42c9e8"/>
+    <stop offset="1" stop-color="#63d89b"/>
+  </linearGradient>
 </defs>
-<circle cx="256" cy="256" r="238" fill="#160e3d" opacity=".28" filter="url(#shadow)"/>
-<circle cx="256" cy="256" r="226" fill="#25134d" stroke="#fff" stroke-opacity=".25" stroke-width="8"/>
-<path d="M84 278a172 172 0 0 1 344 0" fill="none" stroke="url(#rainbow)" stroke-width="42" stroke-linecap="round"/>
-<path d="M132 278a124 124 0 0 1 248 0" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round"/>
-<path d="M183 278a73 73 0 0 1 146 0" fill="none" stroke="#fff" stroke-opacity=".92" stroke-width="18" stroke-linecap="round"/>
-<path d="M256 112l18 37 41 6-30 29 7 41-36-20-36 20 7-41-30-29 41-6z" fill="#ffe27d"/>
-<circle cx="256" cy="278" r="20" fill="#fff"/>
+<g filter="url(#shadow)">
+  <path d="M190 102 Q245 25 320 70" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round"/>
+  <path d="M580 70 Q655 25 710 102" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round"/>
+  <path d="M165 100 Q450 -35 735 100" fill="none" stroke="url(#rainbow)" stroke-width="19" stroke-linecap="round"/>
+  <path d="M450 28 l13 27 30 4 -22 21 5 30 -26 -14 -27 14 6 -30 -22 -21 30 -4z" fill="#ffe27d" stroke="#fff" stroke-width="4"/>
+  <rect x="64" y="116" width="772" height="186" rx="72" fill="url(#sky)" stroke="#fff" stroke-width="13"/>
+  <rect x="79" y="131" width="742" height="156" rx="58" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5"/>
+  <text x="450" y="222" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="90" font-weight="900" letter-spacing="-4" fill="#fff" stroke="#17315d" stroke-width="10" paint-order="stroke" filter="url(#shadow)">МУЛЬТИК</text>
+  <text x="450" y="279" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="43" font-weight="900" letter-spacing="8" fill="url(#tv)" stroke="#17315d" stroke-width="5" paint-order="stroke">ТЕЛЕВИДЕНИЕ</text>
+  <circle cx="770" cy="92" r="33" fill="#ffcf4b" stroke="#fff" stroke-width="7"/>
+  <path d="M760 74 L789 92 L760 110 Z" fill="#fff"/>
+  <path d="M116 345 Q450 390 784 345" fill="none" stroke="url(#rainbow)" stroke-width="14" stroke-linecap="round"/>
+  <text x="450" y="386" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="26" font-weight="700" letter-spacing="2" fill="#fff">ВМЕСТЕ ИНТЕРЕСНЕЕ</text>
+  <path d="M100 45 l8 18 20 3 -15 13 4 20 -17 -10 -18 10 4 -20 -14 -13 19 -3z" fill="#ffe27d"/>
+  <path d="M800 28 l7 16 18 3 -13 12 3 18 -15 -9 -16 9 3 -18 -13 -12 18 -3z" fill="#ffe27d"/>
+</g>
 </svg>
