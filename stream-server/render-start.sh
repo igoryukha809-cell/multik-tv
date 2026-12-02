@@ -129,9 +129,16 @@ programme_rating_for() {
 make_rated_programme() {
   local source="$1" output="$2" rating="$3"
   echo "Готовлю выпуск с возрастной маркировкой: $rating — ${source##*/}"
+  local badge_color="0x35a96b"
+  case "$rating" in
+    "6+") badge_color="0x2389bd" ;;
+    "12+") badge_color="0x7652b7" ;;
+    "16+") badge_color="0xd18a28" ;;
+    "18+") badge_color="0xb83d45" ;;
+  esac
   ffmpeg -hide_banner -nostdin -loglevel warning -y -i "$source" \
     -map 0:v:0 -map 0:a:0? \
-    -vf "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=25,drawtext=fontfile=${WEATHER_FONT}:text='${rating}':fontcolor=white:fontsize=28:box=1:boxcolor=0x7132a8@0.95:boxborderw=9:x=24:y=24" \
+    -vf "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=25,drawbox=x=34:y=20:w=80:h=56:color=white:t=fill,drawbox=x=24:y=32:w=100:h=32:color=white:t=fill,drawbox=x=38:y=24:w=72:h=48:color=${badge_color}:t=fill,drawbox=x=28:y=36:w=92:h=24:color=${badge_color}:t=fill,drawtext=fontfile=${WEATHER_FONT}:text='${rating}':fontcolor=white:fontsize=27:borderw=1:bordercolor=0x17415a:x=64-text_w/2:y=34" \
     -c:v libx264 -preset ultrafast -pix_fmt yuv420p -r 25 -g 50 \
     -c:a aac -b:a 128k -ar 44100 -ac 2 -movflags +faststart "$output"
   ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 "$output" >/dev/null
