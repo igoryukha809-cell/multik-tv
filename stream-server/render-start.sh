@@ -717,9 +717,24 @@ jq -n \
   > "$SCHEDULE_FILE"
 echo "SCHEDULE: published $((schedule_index)) programme entries to /broadcast/schedule.json; cycle estimate $schedule_offset seconds."
 
+# Never leave the HLS endpoint empty when the channel has no validated shows.
+# Use a channel-owned, clearly labelled standby slate until real programmes are ready.
+if (( ${#PROGRAM_ITEMS[@]} == 0 )); then
+  STANDBY_VIDEO="/tmp/multik-tv-standby.mp4"
+  echo "WARNING: no validated programme videos found; generating an original standby broadcast slate."
+  ffmpeg -hide_banner -nostdin -loglevel warning -y -t 60 \
+    -f lavfi -i "color=c=0x183b70:s=1280x720:r=25:d=60" \
+    -f lavfi -i "anullsrc=channel_layout=stereo:sample_rate=44100" \
+    -vf "drawbox=x=0:y=0:w=1280:h=16:color=0xffd35c:t=fill,drawbox=x=0:y=704:w=1280:h=16:color=0x62d6df:t=fill,drawtext=fontfile=${WEATHER_FONT}:text='МУЛЬТИК ТВ':fontcolor=0xffdf79:fontsize=72:x=(w-text_w)/2:y=170,drawtext=fontfile=${WEATHER_FONT}:text='ТЕХНИЧЕСКИЙ ЭФИР':fontcolor=white:fontsize=48:x=(w-text_w)/2:y=300,drawtext=fontfile=${WEATHER_FONT}:text='ГОТОВИМ НОВЫЕ АВТОРСКИЕ ПРОГРАММЫ':fontcolor=0xbdeeff:fontsize=28:x=(w-text_w)/2:y=395,drawtext=fontfile=${WEATHER_FONT}:text='ВМЕСТЕ ИНТЕРЕСНЕЕ':fontcolor=0xffdf79:fontsize=30:x=(w-text_w)/2:y=510" \
+    -map 0:v:0 -map 1:a:0 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -r 25 -g 50 \
+    -c:a aac -b:a 96k -ar 44100 -ac 2 -shortest -movflags +faststart "$STANDBY_VIDEO"
+  ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 "$STANDBY_VIDEO" >/dev/null
+  PROGRAM_ITEMS+=("$STANDBY_VIDEO")
+fi
+
 # Build original station idents as independent media clips. They are inserted
 # after each programme in the shared stream, not as browser overlays.
-if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 )); then
+if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 || ${#PROGRAM_ITEMS[@]} > 0 )); then
   echo "Starting continuous broadcast playlist: external_items=$PROGRAM_READY, local_items=$LOCAL_COUNT, original_items=$ORIGINAL_COUNT."
   make_channel_ident_video
   birthday_today=0
