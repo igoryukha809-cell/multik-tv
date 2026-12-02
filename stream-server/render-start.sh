@@ -115,13 +115,35 @@ make_channel_opening() {
   ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 "$output" >/dev/null
 }
 
+programme_rating_for() {
+  local programme="$1" rating_file="${programme}.rating" rating=""
+  if [[ -f "$rating_file" ]]; then
+    rating="$(tr -d '[:space:]' < "$rating_file")"
+  fi
+  case "$rating" in
+    "0+"|"6+"|"12+"|"16+"|"18+") printf '%s' "$rating" ;;
+    *) printf '%s' "ВОЗРАСТ НЕ УКАЗАН" ;;
+  esac
+}
+
+make_rated_programme() {
+  local source="$1" output="$2" rating="$3"
+  echo "Готовлю выпуск с возрастной маркировкой: $rating — ${source##*/}"
+  ffmpeg -hide_banner -nostdin -loglevel warning -y -i "$source" \
+    -map 0:v:0 -map 0:a:0? \
+    -vf "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=25,drawtext=fontfile=${WEATHER_FONT}:text='${rating}':fontcolor=white:fontsize=28:box=1:boxcolor=0x7132a8@0.95:boxborderw=9:x=24:y=24" \
+    -c:v libx264 -preset ultrafast -pix_fmt yuv420p -r 25 -g 50 \
+    -c:a aac -b:a 128k -ar 44100 -ac 2 -movflags +faststart "$output"
+  ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 "$output" >/dev/null
+}
+
 make_programme_intro() {
-  local title="$1" output="$2" title_file="$3"
+  local title="$1" output="$2" title_file="$3" rating="${4:-ВОЗРАСТ НЕ УКАЗАН}"
   printf '%s\n' "$title" > "$title_file"
   ffmpeg -hide_banner -nostdin -loglevel warning -y -t 4 \
     -f lavfi -i "color=c=0x263c72:s=1280x720:r=25:d=4" \
     -f lavfi -i "anullsrc=channel_layout=stereo:sample_rate=44100" \
-    -vf "drawbox=x=0:y=0:w=1280:h=12:color=0xffd35c:t=fill,drawbox=x=0:y=708:w=1280:h=12:color=0x62d6df:t=fill,drawtext=fontfile=${WEATHER_FONT}:text='СЕЙЧАС В ЭФИРЕ':fontcolor=0xffdf79:fontsize=42:x=(w-text_w)/2:y=185,drawtext=fontfile=${WEATHER_FONT}:textfile=${title_file}:fontcolor=white:fontsize=48:borderw=2:bordercolor=0x13264b:x=(w-text_w)/2:y=300,drawtext=fontfile=${WEATHER_FONT}:text='ПРИЯТНОГО ПРОСМОТРА!':fontcolor=0xbdeeff:fontsize=24:x=(w-text_w)/2:y=435" \
+    -vf "drawbox=x=0:y=0:w=1280:h=12:color=0xffd35c:t=fill,drawbox=x=0:y=708:w=1280:h=12:color=0x62d6df:t=fill,drawtext=fontfile=${WEATHER_FONT}:text='СЕЙЧАС В ЭФИРЕ':fontcolor=0xffdf79:fontsize=42:x=(w-text_w)/2:y=185,drawtext=fontfile=${WEATHER_FONT}:textfile=${title_file}:fontcolor=white:fontsize=48:borderw=2:bordercolor=0x13264b:x=(w-text_w)/2:y=300,drawtext=fontfile=${WEATHER_FONT}:text='ПРИЯТНОГО ПРОСМОТРА!':fontcolor=0xbdeeff:fontsize=24:x=(w-text_w)/2:y=435,drawtext=fontfile=${WEATHER_FONT}:text='${rating}':fontcolor=white:fontsize=28:box=1:boxcolor=0x7132a8@0.95:boxborderw=9:x=24:y=24" \
     -map 0:v:0 -map 1:a:0 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -r 25 -g 50 \
     -c:a aac -b:a 96k -ar 44100 -ac 2 -shortest -movflags +faststart "$output"
   ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 "$output" >/dev/null
@@ -693,12 +715,19 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 )); then
     fi
     programme_intro="/tmp/multik-tv-now-${item_index}.mp4"
     programme_title_file="/tmp/multik-tv-now-${item_index}.txt"
-    if make_programme_intro "$display_name" "$programme_intro" "$programme_title_file"; then
+    programme_rating="$(programme_rating_for "$programme")"
+    if make_programme_intro "$display_name" "$programme_intro" "$programme_title_file" "$programme_rating"; then
       printf "file '%s'\\n" "$programme_intro" >> "$PLAYLIST_FILE"
     else
       echo "WARNING: не удалось собрать карточку текущей передачи."
     fi
-    printf "file '%s'\\n" "$programme" >> "$PLAYLIST_FILE"
+    rated_programme="/tmp/multik-tv-rated-${item_index}.mp4"
+    if make_rated_programme "$programme" "$rated_programme" "$programme_rating"; then
+      printf "file '%s'\\n" "$rated_programme" >> "$PLAYLIST_FILE"
+    else
+      echo "ERROR: не удалось подготовить выпуск с возрастной маркировкой: ${programme##*/}"
+      exit 1
+    fi
     if (( item_index % 2 == 0 )); then
       printf "file '%s'\\n" "/tmp/multik-tv-channel-promo.mp4" >> "$PLAYLIST_FILE"
     fi
@@ -754,7 +783,7 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 )); then
     result=0
     ffmpeg -hide_banner -nostdin -loglevel info -report -re -stream_loop -1 -i "$COMBINED_FILE" \
       -map 0:v:0 -map 0:a:0? \
-      -vf "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=25,drawtext=fontfile=${WEATHER_FONT}:text='МУЛЬТИК ТВ':fontcolor=white@0.96:fontsize=24:box=1:boxcolor=0x14264dcc@0.72:boxborderw=10:x=w-tw-28:y=24,drawtext=fontfile=${WEATHER_FONT}:text='0+':fontcolor=white:fontsize=22:box=1:boxcolor=0x7132a8@0.95:boxborderw=8:x=24:y=24" \
+      -vf "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=25,drawtext=fontfile=${WEATHER_FONT}:text='МУЛЬТИК ТВ':fontcolor=white@0.96:fontsize=24:box=1:boxcolor=0x14264dcc@0.72:boxborderw=10:x=w-tw-28:y=24,drawtext=fontfile=${WEATHER_FONT}:text='ПРЯМОЙ ЭФИР':fontcolor=white:fontsize=17:box=1:boxcolor=0x14264dcc@0.8:boxborderw=8:x=24:y=24" \
       -c:v libx264 -preset ultrafast -tune zerolatency -threads 1 -pix_fmt yuv420p -r 20 -g 40 \
       -b:v 450k -maxrate 450k -bufsize 900k \
       -c:a aac -b:a 96k -ar 44100 -ac 2 \
