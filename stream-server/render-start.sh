@@ -671,6 +671,51 @@ for original_show in "$ORIGINAL_DIR"/*.mp4; do
     echo "ОШИБКА: повреждённый выпуск пропущен: ${original_show##*/}"
   fi
 done
+
+# Publish a machine-readable schedule derived from the exact media files used
+# by this playlist. Offsets include the opening, promo, upcoming card, intro,
+# programme duration, optional promo and station ident.
+SCHEDULE_FILE="$HEALTH_DIR/broadcast/schedule.json"
+SCHEDULE_ITEMS_TMP="/tmp/multik-tv-schedule-items.json"
+schedule_offset=14
+printf '[' > "$SCHEDULE_ITEMS_TMP"
+schedule_first=1
+schedule_index=0
+for schedule_programme in "${PROGRAM_ITEMS[@]}"; do
+  schedule_index=$((schedule_index + 1))
+  schedule_title="${schedule_programme##*/}"
+  schedule_title="${schedule_title%.*}"
+  schedule_title="${schedule_title//_/ }"
+  schedule_title="${schedule_title//-/ }"
+  schedule_title="${schedule_title#00-dialogue-}"
+  schedule_rating="$(programme_rating_for "$schedule_programme")"
+  schedule_duration="$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$schedule_programme" 2>/dev/null || printf '0')"
+  schedule_duration_int="$(awk -v d="$schedule_duration" 'BEGIN { if (d !~ /^[0-9]+([.][0-9]+)?$/) d=0; printf "%d", d+0.999 }')"
+  (( schedule_first )) || printf ',' >> "$SCHEDULE_ITEMS_TMP"
+  schedule_first=0
+  jq -cn \
+    --arg title "$schedule_title" \
+    --arg file "${schedule_programme##*/}" \
+    --arg rating "$schedule_rating" \
+    --argjson startOffsetSeconds "$((schedule_offset + 12))" \
+    --argjson durationSeconds "$schedule_duration_int" \
+    '{title:$title,file:$file,rating:$rating,startOffsetSeconds:$startOffsetSeconds,durationSeconds:$durationSeconds}' \
+    >> "$SCHEDULE_ITEMS_TMP"
+  schedule_offset=$((schedule_offset + 12 + schedule_duration_int + 7))
+  if (( schedule_index % 2 == 0 )); then
+    schedule_offset=$((schedule_offset + 6))
+  fi
+done
+printf ']' >> "$SCHEDULE_ITEMS_TMP"
+jq -n \
+  --arg generatedAt "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" \
+  --arg timezone "$TZ" \
+  --argjson cycleDurationSeconds "$schedule_offset" \
+  --slurpfile items "$SCHEDULE_ITEMS_TMP" \
+  '{generatedAt:$generatedAt,timezone:$timezone,cycleDurationSeconds:$cycleDurationSeconds,items:$items[0]}' \
+  > "$SCHEDULE_FILE"
+echo "SCHEDULE: published $((schedule_index)) programme entries to /broadcast/schedule.json; cycle estimate $schedule_offset seconds."
+
 # Build original station idents as independent media clips. They are inserted
 # after each programme in the shared stream, not as browser overlays.
 if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 )); then
