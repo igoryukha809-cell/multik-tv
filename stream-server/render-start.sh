@@ -116,7 +116,8 @@ make_channel_opening() {
 }
 
 programme_rating_for() {
-  local programme="$1" rating_file="${programme}.rating" rating=""
+  local programme="$1" rating_file rating=""
+  rating_file="${programme}.rating"
   if [[ -f "$rating_file" ]]; then
     rating="$(tr -d '[:space:]' < "$rating_file")"
   fi
