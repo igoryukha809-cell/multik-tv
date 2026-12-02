@@ -128,20 +128,23 @@ programme_rating_for() {
 
 make_rated_programme() {
   local source="$1" output="$2" rating="$3"
-  echo "Готовлю выпуск с возрастной маркировкой: $rating — ${source##*/}"
+  echo "Готовлю выпуск с кратковременной возрастной маркировкой: $rating — ${source##*/}"
   local badge_color="0x35a96b"
   case "$rating" in
     "6+") badge_color="0x2389bd" ;;
     "12+") badge_color="0x7652b7" ;;
   esac
+  # The preceding programme intro displays the same rating for 4 seconds.
+  # Keep the corner badge for the first 4 seconds of the actual programme:
+  # total continuous display is 8 seconds, then the badge disappears.
+  # It is placed top-left, away from the channel logo at top-right.
   ffmpeg -hide_banner -nostdin -loglevel warning -y -i "$source" \
     -map 0:v:0 -map 0:a:0? \
-    -vf "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=25,drawbox=x=34:y=20:w=80:h=56:color=white:t=fill,drawbox=x=24:y=32:w=100:h=32:color=white:t=fill,drawbox=x=38:y=24:w=72:h=48:color=${badge_color}:t=fill,drawbox=x=28:y=36:w=92:h=24:color=${badge_color}:t=fill,drawtext=fontfile=${WEATHER_FONT}:text='${rating}':fontcolor=white:fontsize=27:borderw=1:bordercolor=0x17415a:x=64-text_w/2:y=34" \
+    -vf "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=25,drawbox=x=34:y=20:w=80:h=56:color=white:t=fill:enable='lt(t,4)',drawbox=x=24:y=32:w=100:h=32:color=white:t=fill:enable='lt(t,4)',drawbox=x=38:y=24:w=72:h=48:color=${badge_color}:t=fill:enable='lt(t,4)',drawbox=x=28:y=36:w=92:h=24:color=${badge_color}:t=fill:enable='lt(t,4)',drawtext=fontfile=${WEATHER_FONT}:text='${rating}':fontcolor=white:fontsize=27:borderw=1:bordercolor=0x17415a:x=64-text_w/2:y=34:enable='lt(t,4)'" \
     -c:v libx264 -preset ultrafast -pix_fmt yuv420p -r 25 -g 50 \
     -c:a aac -b:a 128k -ar 44100 -ac 2 -movflags +faststart "$output"
   ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 "$output" >/dev/null
 }
-
 make_programme_intro() {
   local title="$1" output="$2" title_file="$3" rating="${4:-ВОЗРАСТ НЕ УКАЗАН}"
   printf '%s\n' "$title" > "$title_file"
