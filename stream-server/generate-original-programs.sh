@@ -14,7 +14,7 @@ make_show() {
   local slug="$1" title="$2" background="$3" accent="$4"
   local f1="$OUT_DIR/$slug-1.txt" f2="$OUT_DIR/$slug-2.txt" f3="$OUT_DIR/$slug-3.txt"
   local title_file="$OUT_DIR/$slug-title.txt"
-  local a1="$OUT_DIR/$slug-1.wav" a2="$OUT_DIR/$slug-2.wav" a3="$OUT_DIR/$slug-3.wav"
+  local narration_file="$OUT_DIR/$slug-narration.txt" narration_audio="$OUT_DIR/$slug-narration.wav"
   printf '%s\n' "$title" > "$title_file"
   case "$slug" in
     cosmos)
@@ -59,17 +59,17 @@ make_show() {
       ;;
   esac
 
-  # Generate three separate Russian narration clips, one for each on-screen fact.
-  espeak-ng -v ru -s 142 -a 165 -f "$f1" -w "$a1"
-  espeak-ng -v ru -s 142 -a 165 -f "$f2" -w "$a2"
-  espeak-ng -v ru -s 142 -a 165 -f "$f3" -w "$a3"
+  # Render one narration track to avoid FFmpeg trim/adelay edge cases.
+  { cat "$f1"; printf '\\n\\n'; cat "$f2"; printf '\\n\\n'; cat "$f3"; } > "$narration_file"
+  espeak-ng -v ru -s 142 -a 165 -f "$narration_file" -w "$narration_audio"
 
-  ffmpeg -hide_banner -nostdin -loglevel error -y \
-    -f lavfi -i "color=c=$background:s=1280x720:r=25:d=36" \
-    -i "$a1" -i "$a2" -i "$a3" \
-    -filter_complex "[1:a]aformat=sample_rates=44100:channel_layouts=stereo,adelay=0|0[v1];[2:a]aformat=sample_rates=44100:channel_layouts=stereo,adelay=12000|12000[v2];[3:a]aformat=sample_rates=44100:channel_layouts=stereo,adelay=24000|24000[v3];[v1][v2][v3]amix=inputs=3:duration=longest,apad[a]" \
-    -vf "drawbox=x='60+35*sin(t*0.8)':y=35:w=1160:h=650:color=$accent@0.16:t=fill,drawbox=x='100+70*sin(t*1.1)':y=520:w=150:h=150:color=$accent@0.45:t=fill,drawbox=x='1000+55*cos(t*0.9)':y=90:w=90:h=90:color=white@0.22:t=fill,drawtext=fontfile=$FONT:textfile=$title_file:fontcolor=white:fontsize=58:x=(w-text_w)/2:y=105:shadowcolor=black@0.45:shadowx=3:shadowy=3,drawtext=fontfile=$FONT:textfile=$f1:fontcolor=white:fontsize=46:line_spacing=18:x=(w-text_w)/2:y=300:box=1:boxcolor=black@0.28:boxborderw=28:enable='between(t,0,12)',drawtext=fontfile=$FONT:textfile=$f2:fontcolor=white:fontsize=46:line_spacing=18:x=(w-text_w)/2:y=300:box=1:boxcolor=black@0.28:boxborderw=28:enable='between(t,12,24)',drawtext=fontfile=$FONT:textfile=$f3:fontcolor=white:fontsize=46:line_spacing=18:x=(w-text_w)/2:y=300:box=1:boxcolor=black@0.28:boxborderw=28:enable='between(t,24,36)',drawtext=fontfile=$FONT:text='МУЛЬТИК ТВ  •  УЗНАЁМ МИР ВМЕСТЕ':fontcolor=white@0.9:fontsize=22:x=(w-text_w)/2:y=650" \
-    -map 0:v:0 -map "[a]" -t 36 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -r 25 -g 50 \
+  ffmpeg -hide_banner -nostdin -loglevel error -y \\
+    -f lavfi -i "color=c=$background:s=1280x720:r=25:d=36" \\
+    -f lavfi -i "anullsrc=r=44100:cl=stereo:d=36" \\
+    -i "$narration_audio" \\
+    -filter_complex "[1:a][2:a]amix=inputs=2:duration=first:dropout_transition=0[a]" \\
+    -vf "drawbox=x='60+35*sin(t*0.8)':y=35:w=1160:h=650:color=$accent@0.16:t=fill,drawbox=x='100+70*sin(t*1.1)':y=520:w=150:h=150:color=$accent@0.45:t=fill,drawbox=x='1000+55*cos(t*0.9)':y=90:w=90:h=90:color=white@0.22:t=fill,drawtext=fontfile=$FONT:textfile=$title_file:fontcolor=white:fontsize=58:x=(w-text_w)/2:y=105:shadowcolor=black@0.45:shadowx=3:shadowy=3,drawtext=fontfile=$FONT:textfile=$f1:fontcolor=white:fontsize=46:line_spacing=18:x=(w-text_w)/2:y=300:box=1:boxcolor=black@0.28:boxborderw=28:enable='between(t,0,12)',drawtext=fontfile=$FONT:textfile=$f2:fontcolor=white:fontsize=46:line_spacing=18:x=(w-text_w)/2:y=300:box=1:boxcolor=black@0.28:boxborderw=28:enable='between(t,12,24)',drawtext=fontfile=$FONT:textfile=$f3:fontcolor=white:fontsize=46:line_spacing=18:x=(w-text_w)/2:y=300:box=1:boxcolor=black@0.28:boxborderw=28:enable='between(t,24,36)',drawtext=fontfile=$FONT:text='МУЛЬТИК ТВ  •  УЗНАЁМ МИР ВМЕСТЕ':fontcolor=white@0.9:fontsize=22:x=(w-text_w)/2:y=650" \\
+    -map 0:v:0 -map "[a]" -t 36 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -r 25 -g 50 \\
     -c:a aac -b:a 96k -ar 44100 -ac 2 "$OUT_DIR/$slug.mp4"
 
   ffprobe -v error -show_entries stream=codec_type -of csv=p=0 "$OUT_DIR/$slug.mp4" | grep -q '^audio$'
