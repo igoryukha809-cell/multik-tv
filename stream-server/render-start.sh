@@ -6,6 +6,17 @@ HTTP_PORT="${PORT:-10000}"
 PROGRAM_VIDEO_URL="${PROGRAM_VIDEO_URL:-}"
 PROGRAM_RIGHTS_CONFIRMED="${PROGRAM_RIGHTS_CONFIRMED:-false}"
 PROGRAM_FILE="/tmp/multik-tv-program.webm"
+# Direct-sponsor ad insertion is opt-in. Never download or air an ad without
+# explicit confirmation that the channel has permission to broadcast it.
+AD_VIDEO_URL="${AD_VIDEO_URL:-}"
+AD_RIGHTS_CONFIRMED="${AD_RIGHTS_CONFIRMED:-false}"
+AD_RAW_FILE="/tmp/multik-tv-ad-source"
+AD_FILE="/tmp/multik-tv-sponsor-ad.mp4"
+AD_BREAK_EVERY="${AD_BREAK_EVERY:-2}"
+if ! [[ "$AD_BREAK_EVERY" =~ ^[1-9][0-9]?$ ]]; then
+  echo "Invalid AD_BREAK_EVERY (expected integer 1-99): $AD_BREAK_EVERY" >&2
+  exit 1
+fi
 DOWNLOAD_LOG="/tmp/multik-tv-download.log"
 WEATHER_TIME="${WEATHER_TIME:-07:30}"
 export TZ="${BROADCAST_TZ:-Europe/Moscow}"
@@ -352,6 +363,40 @@ if [[ -n "$DOWNLOAD_PID" ]]; then
 fi
 
 
+
+# Optional direct-sponsor spot. It is normalized to the channel's broadcast
+# format and visibly labelled as advertising before entering the shared playlist.
+if [[ -n "$AD_VIDEO_URL" && "$AD_RIGHTS_CONFIRMED" == "true" ]]; then
+  echo "ADVERTISING: downloading a sponsor spot after explicit broadcast-rights confirmation."
+  if curl -fL --retry 3 --retry-delay 3 --connect-timeout 20 --max-time 240 \
+      -A "MultikTV/1.0 (sponsor spot; broadcast rights confirmed)" \
+      "$AD_VIDEO_URL" -o "$AD_RAW_FILE"; then
+    ad_duration="$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$AD_RAW_FILE" 2>/dev/null || printf '0')"
+    if ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 "$AD_RAW_FILE" >/dev/null 2>&1 \
+       && ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 "$AD_RAW_FILE" >/dev/null 2>&1 \
+       && awk -v d="$ad_duration" 'BEGIN { exit !(d > 0 && d <= 60) }'; then
+      if ffmpeg -hide_banner -nostdin -loglevel warning -y -i "$AD_RAW_FILE" -t 60 \
+          -vf "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,drawtext=fontfile=$WEATHER_FONT:text='РЕКЛАМА  •  ПАРТНЁР КАНАЛА':fontcolor=white:fontsize=24:box=1:boxcolor=black@0.72:boxborderw=10:x=24:y=24" \
+          -map 0:v:0 -map 0:a:0 -c:v libx264 -preset veryfast -crf 23 -pix_fmt yuv420p -r 25 -g 50 \
+          -c:a aac -b:a 128k -ar 44100 -ac 2 -shortest -movflags +faststart "$AD_FILE" \
+          && ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 "$AD_FILE" >/dev/null; then
+        echo "ADVERTISING: sponsor spot prepared and will be inserted every $AD_BREAK_EVERY programme(s)."
+      else
+        echo "WARNING: sponsor spot could not be normalized; continuing without ads."
+        rm -f "$AD_FILE"
+      fi
+    else
+      echo "WARNING: sponsor spot rejected (video+audio required, maximum duration 60 seconds); continuing without ads."
+    fi
+  else
+    echo "WARNING: sponsor spot download failed; continuing without ads."
+  fi
+elif [[ -n "$AD_VIDEO_URL" ]]; then
+  echo "ADVERTISING: AD_VIDEO_URL is set but AD_RIGHTS_CONFIRMED is not true; skipping the spot."
+else
+  echo "ADVERTISING: no sponsor spot configured; programme playlist will run without paid ads."
+fi
+rm -f "$AD_RAW_FILE"
 
 download_dialogue_cartoon() {
   local slug="$1" title="$2" source_url="$3" subtitle_url="$4" credit="$5" russian_audio_url="$6"
@@ -884,6 +929,10 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 || ${#PROGRAM_ITEMS
     fi
     if (( item_index % 2 == 0 )); then
       printf "file '%s'\\n" "/tmp/multik-tv-channel-promo.mp4" >> "$PLAYLIST_FILE"
+    fi
+    if [[ -s "$AD_FILE" ]] && (( item_index % AD_BREAK_EVERY == 0 )); then
+      printf "file '%s'\\n" "$AD_FILE" >> "$PLAYLIST_FILE"
+      echo "ADVERTISING: sponsor break inserted after programme $item_index."
     fi
     if (( birthday_today && item_index == 1 )); then
       printf "file '%s'\\n" "$BIRTHDAY_VIDEO" >> "$PLAYLIST_FILE"
