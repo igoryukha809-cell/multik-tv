@@ -760,13 +760,15 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 || ${#PROGRAM_ITEMS
   fi
   PLAY_FIRST_LAUNCH_COUNTDOWN=0
   FIRST_LAUNCH_MARKER="$HEALTH_DIR/.first-launch-countdown-played"
-  if [[ ! -f "$FIRST_LAUNCH_MARKER" ]]; then
+  # Render's free container filesystem is ephemeral. This environment flag is
+  # the durable one-time state; the local marker remains a same-container fallback.
+  if [[ "${FIRST_LAUNCH_COUNTDOWN_PLAYED:-false}" == "true" || -f "$FIRST_LAUNCH_MARKER" ]]; then
+    echo "STARTUP: first-launch countdown was already played; skipping it."
+  else
     PLAY_FIRST_LAUNCH_COUNTDOWN=1
     make_launch_countdown
     touch "$FIRST_LAUNCH_MARKER"
-    echo "STARTUP: first-launch countdown generated locally."
-  else
-    echo "STARTUP: first-launch countdown was already played; skipping it."
+    echo "STARTUP: first-launch countdown generated; durable completion flag is not set."
   fi
   make_channel_opening
   make_channel_promo
@@ -884,16 +886,66 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 || ${#PROGRAM_ITEMS
   if (( PLAY_FIRST_LAUNCH_COUNTDOWN )); then
     echo "STARTUP: показываю пятиминутный отсчёт первого запуска канала."
     if kill -0 "$SRS_PID" 2>/dev/null; then
-      if ffmpeg -hide_banner -nostdin -loglevel warning -re -i "/tmp/multik-tv-launch-countdown.mp4" \
+      ffmpeg -hide_banner -nostdin -loglevel warning -re -i "/tmp/multik-tv-launch-countdown.mp4" \
           -map 0:v:0 -map 0:a:0 \
           -vf "scale=640:360:force_original_aspect_ratio=decrease,pad=640:360:(ow-iw)/2:(oh-ih)/2,fps=20" \
           -c:v libx264 -preset ultrafast -tune zerolatency -threads 1 -pix_fmt yuv420p -r 20 -g 40 \
           -b:v 1200k -maxrate 1200k -bufsize 2400k \
           -c:a aac -b:a 96k -ar 44100 -ac 2 \
-          -f flv rtmp://127.0.0.1/live/multiktv; then
+          -f flv rtmp://127.0.0.1/live/multiktv &
+      COUNTDOWN_PID=$!
+      startup_last_segment=""
+      startup_advancing_segments=0
+      startup_last_change=$SECONDS
+      startup_stall_reported=0
+      # Monitor real HLS output while the five-minute countdown is on air.
+      while kill -0 "$COUNTDOWN_PID" 2>/dev/null; do
+        if ! kill -0 "$SRS_PID" 2>/dev/null; then
+          echo "CRITICAL: SRS exited during the first-launch countdown."
+          kill "$COUNTDOWN_PID" 2>/dev/null || true
+          break
+        fi
+        if curl -fsS --connect-timeout 2 --max-time 4 "$manifest_url" -o "$manifest_file"; then
+          startup_segment="$(awk '!/^#/ && NF {last=$0} END {print last}' "$manifest_file")"
+          startup_segment="$(printf '%s' "$startup_segment" | tr -d '\r' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+          startup_segment="${startup_segment%%#*}"
+          if [[ -z "${startup_segment%%\?*}" ]]; then
+            startup_segment="$(find "$HEALTH_DIR/live" -maxdepth 1 -type f -name 'multiktv-*.ts' -printf '%T@ %f\\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2-)"
+          fi
+          if [[ -n "$startup_segment" ]]; then
+            startup_segment_path="${startup_segment%%\?*}"
+            case "$startup_segment" in
+              http://*|https://*) startup_segment_url="$startup_segment" ;;
+              /*) startup_segment_url="http://127.0.0.1:${HTTP_PORT}$startup_segment" ;;
+              live/*) startup_segment_url="http://127.0.0.1:${HTTP_PORT}/$startup_segment" ;;
+              *) startup_segment_url="http://127.0.0.1:${HTTP_PORT}/live/${startup_segment#./}" ;;
+            esac
+            startup_segment_bytes="$(curl -fsS --connect-timeout 2 --max-time 4 "$startup_segment_url" -o /dev/null -w '%{size_download}' 2>/dev/null || echo 0)"
+            if [[ "$startup_segment_bytes" =~ ^[0-9]+$ ]] && (( startup_segment_bytes >= 188 )) && [[ "$startup_segment_path" != "$startup_last_segment" ]]; then
+              startup_last_segment="$startup_segment_path"
+              startup_last_change=$SECONDS
+              startup_advancing_segments=$((startup_advancing_segments + 1))
+              echo "WATCHDOG: startup countdown confirmed HLS segment $startup_advancing_segments: $startup_segment_path ($startup_segment_bytes bytes)."
+              if (( startup_advancing_segments >= 2 )); then
+                write_health "live" "HLS segments are advancing during the first-launch countdown"
+                echo "LIVE: HLS output confirmed while the countdown is on air."
+              fi
+            fi
+          fi
+        fi
+        if (( startup_advancing_segments > 0 && SECONDS - startup_last_change >= 30 && startup_stall_reported == 0 )); then
+          echo "WARNING: HLS segment progress stalled during the startup countdown."
+          write_health "recovering" "Startup countdown is playing but HLS segment progress has stalled"
+          startup_stall_reported=1
+        fi
+        sleep 5
+      done
+      countdown_result=0
+      wait "$COUNTDOWN_PID" || countdown_result=$?
+      if (( countdown_result == 0 )); then
         echo "STARTUP: пятиминутный отсчёт завершён; запускаю основную программу."
       else
-        echo "WARNING: отсчёт завершился с ошибкой; перехожу к основному эфиру."
+        echo "WARNING: отсчёт завершился с кодом $countdown_result; перехожу к основному эфиру."
       fi
     fi
   else
