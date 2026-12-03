@@ -61,3 +61,12 @@
  .pp-foot-meta{font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){.premium-player-controls,.premium-player-controls button{transition:none!important}.premium-player-state.is-playing i{animation:none!important}}
+
+/* Minimal clean player: keep only video, logo and essential controls */
+#liveStreamStatus,.premium-player-top,.premium-player-foot,#broadcastInfo,#airPromo,#holidayBumper,#airAudio{display:none!important}
+#live-broadcast .screen{border-radius:18px!important}
+#live-broadcast .live-player{background:#000!important}
+.premium-player-controls{padding:14px 18px 13px!important;background:linear-gradient(180deg,transparent,#000d 58%)!important}
+#broadcastOverlay .channel-bug{top:18px!important;right:18px!important}
+#live-broadcast .premium-error{background:#000d!important}
+@media(max-width:600px){.premium-player-controls{padding:10px!important}#broadcastOverlay .channel-bug{top:10px!important;right:10px!important}}
