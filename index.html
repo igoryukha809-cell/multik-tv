@@ -58,27 +58,45 @@ footer{background:#29234f;color:#e5e0f7;padding:24px 0;font-size:12px}.foot{disp
   $('todayDate').textContent = new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',timeZone:deviceZone});
   async function refreshSchedule(){
     const nowEl=$('scheduleNow'),nextEl=$('scheduleNext');
+    const localZone=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+    const clock=d=>new Date(d).toLocaleTimeString('ru-RU',{timeZone:localZone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+    try{
+      const live=await fetch('https://multik-tv-test-stream-yltl.onrender.com/broadcast/schedule.json?ts='+Date.now(),{cache:'no-store'});
+      if(live.ok){
+        const data=await live.json(),items=(data.items||[]).filter(x=>Number.isFinite(+x.startOffsetSeconds)&&Number.isFinite(+x.durationSeconds)&&+x.durationSeconds>0).sort((x,y)=>x.startOffsetSeconds-y.startOffsetSeconds);
+        const cycle=+data.cycleDurationSeconds,started=Date.parse(data.cycleStartedAt);
+        if(items.length&&cycle>0&&Number.isFinite(started)){
+          const elapsed=Math.max(0,(Date.now()-started)/1000),cycleNumber=Math.floor(elapsed/cycle),offset=elapsed%cycle;
+          let idx=items.findIndex(x=>offset>=+x.startOffsetSeconds&&offset<(+x.startOffsetSeconds + +x.durationSeconds));
+          if(idx<0)idx=items.reduce((best,x,i)=>+x.startOffsetSeconds<=offset?i:best,-1);
+          if(idx<0)idx=0;
+          const cur=items[idx],nxt=items[(idx+1)%items.length];
+          const cycleBase=started+cycleNumber*cycle*1000;
+          const curStart=new Date(cycleBase+(+cur.startOffsetSeconds)*1000);
+          const nextStart=new Date(cycleBase+(+nxt.startOffsetSeconds+(idx===items.length-1?cycle:0))*1000);
+          nowEl.innerHTML='<b>Сейчас в эфире:</b> '+escapeHtml(cur.title)+' · '+clock(curStart);
+          nextEl.innerHTML='<b>Далее:</b> '+escapeHtml(nxt.title)+' · '+clock(nextStart);
+          nowEl.title=nextEl.title='Данные с видеосервера. Это фактическая последовательность текущего эфирного цикла.';
+          return;
+        }
+      }
+    }catch(e){}
     try{
       const r=await fetch('./broadcast/schedule.json?ts='+Date.now(),{cache:'no-store'});
       if(!r.ok)throw new Error('schedule unavailable');
       const data=await r.json(),scheduleZone=data.timezone||'Europe/Moscow';
-      const items=(data.items||[]).filter(x=>/^([01]\d|2[0-3]):[0-5]\d$/.test(x.time||'')).sort((a,b)=>a.time.localeCompare(b.time));
+      const items=(data.items||[]).filter(x=>/^([01]\\d|2[0-3]):[0-5]\\d$/.test(x.time||'')).sort((x,y)=>x.time.localeCompare(y.time));
       const partsAt=(date,zone)=>new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(date).reduce((o,p)=>(o[p.type]=p.value,o),{});
       const wallDate=(y,m,d,h,min,zone)=>{let guess=Date.UTC(y,m-1,d,h,min);for(let i=0;i<3;i++){const p=partsAt(new Date(guess),zone),actual=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute);guess+=Date.UTC(y,m-1,d,h,min)-actual;}return new Date(guess);};
-      const localZone=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
-      const todayParts=partsAt(new Date(),scheduleZone),occurrences=[];
-      for(let offset=-1;offset<=1;offset++){
-        const day=new Date(Date.UTC(+todayParts.year,+todayParts.month-1,+todayParts.day+offset));
-        items.forEach(item=>{const [h,min]=item.time.split(':').map(Number);occurrences.push({item,start:wallDate(day.getUTCFullYear(),day.getUTCMonth()+1,day.getUTCDate(),h,min,scheduleZone)});});
-      }
-      occurrences.sort((a,b)=>a.start-b.start);
-      let current=null,next=null;
-      for(const entry of occurrences){if(entry.start<=new Date())current=entry;else{next=entry;break;}}
-      const fmt=x=>x?x.start.toLocaleTimeString('ru-RU',{timeZone:localZone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'})+' · '+x.item.title:'—';
-      nowEl.innerHTML='<b>По расписанию сейчас:</b> '+escapeHtml(fmt(current));
-      nextEl.innerHTML='<b>Далее:</b> '+escapeHtml(fmt(next));
-      nowEl.title=nextEl.title='Время показано по часовому поясу устройства. Сетка составлена для '+scheduleZone+'. Это план, а не подтверждение фактического эфира.';
-    }catch(e){nowEl.textContent='По расписанию сейчас: данные временно недоступны';nextEl.textContent='Далее: данные временно недоступны';}
+      const today=partsAt(new Date(),scheduleZone),occ=[];
+      for(let dayOffset=-1;dayOffset<=1;dayOffset++){const d=new Date(Date.UTC(+today.year,+today.month-1,+today.day+dayOffset));items.forEach(item=>{const [h,m]=item.time.split(':').map(Number);occ.push({item,start:wallDate(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate(),h,m,scheduleZone)});});}
+      occ.sort((x,y)=>x.start-y.start);let current=null,next=null;
+      for(const entry of occ){if(entry.start<=new Date())current=entry;else{next=entry;break;}}
+      const fmt=x=>x?x.item.title+' · '+clock(x.start):'—';
+      nowEl.innerHTML='<b>По плану сейчас:</b> '+escapeHtml(fmt(current));
+      nextEl.innerHTML='<b>Далее по плану:</b> '+escapeHtml(fmt(next));
+      nowEl.title=nextEl.title='Редакционная сетка, не подтверждение фактического показа.';
+    }catch(e){nowEl.textContent='Расписание временно недоступно';nextEl.textContent='Далее: данные временно недоступны';}
   }
   async function refreshBroadcast(){
     try{
