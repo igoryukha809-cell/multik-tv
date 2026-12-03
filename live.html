@@ -58,7 +58,25 @@ main>.panel:first-child{margin:0!important;padding:0!important;border:0!importan
 .channel-watermark{top:2.5%!important;right:2.5%!important;width:clamp(64px,12vw,112px)!important;opacity:.78!important}
 .maintenance-sound{display:none!important}
 @media(max-width:600px){.screen{width:100vw!important}.channel-watermark{width:clamp(58px,16vw,82px)!important}}
-</style><link rel="stylesheet" href="mult-tv-theme.css?v=20261203">
+</style><link rel="stylesheet" href="mult-tv-theme.css?v=20261203-playerfix">
+<style id="live-player-mobile-fix">
+/* Player viewport: keep one exact 16:9 frame and prevent the pseudo-element from doubling its height. */
+html,body{margin:0!important;min-height:100%!important;background:#000!important;color:#fff!important}
+body{background:#000!important}
+main{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+main>.panel:first-child{width:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#000!important;box-shadow:none!important}
+.screen{position:relative!important;display:block!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;aspect-ratio:16/9!important;overflow:hidden!important;background:#000!important}
+.screen:before{display:none!important;content:none!important;padding:0!important}
+.screen iframe,.screen video,.screen>.maintenance,.screen>.placeholder{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+.maintenance{padding:8px!important;overflow:hidden!important}
+.maintenance-card{width:min(94%,760px)!important;max-height:100%!important;overflow:hidden!important;padding:clamp(6px,1.5vw,18px)!important;border-width:2px!important}
+.maintenance-logo{width:min(42%,260px)!important;max-height:42%!important;margin:0 auto 2px!important}
+.maintenance-title{font-size:clamp(12px,2.5vw,30px)!important;line-height:1.05!important;margin:3px 0!important}
+.maintenance-copy{font-size:clamp(11px,1.8vw,20px)!important;line-height:1.15!important;margin:3px 0!important}
+.maintenance-note,.maintenance-date,.maintenance-countdown{font-size:clamp(9px,1.25vw,14px)!important;line-height:1.15!important;margin-top:4px!important;padding:5px 8px!important}
+.channel-watermark{z-index:10!important}
+@media(max-width:600px){.maintenance{padding:5px!important}.maintenance-card{width:96%!important;padding:5px!important}.maintenance-logo{width:min(38%,150px)!important}.maintenance-title{font-size:clamp(11px,3.2vw,16px)!important}.maintenance-copy{font-size:clamp(10px,2.8vw,14px)!important}.maintenance-note,.maintenance-date,.maintenance-countdown{font-size:clamp(8px,2.2vw,11px)!important}}
+</style>
 </head><body><div class="rainbow-bar"></div><div class="sitebar"><a class="sitebrand" href="index.html">🌈 МУЛЬТИК ТВ</a><nav aria-label="Главное меню"><a href="live.html">Прямой эфир</a><a href="guide.html">Телепрограмма</a><a href="online-catalog.html">Видео</a><a href="games.html">Игры</a></nav></div>
 <header><div class="brand">🌈 МУЛЬТИК ТВ</div><p class="muted">Официальная страница прямого эфира</p></header>
 <main><section class="panel"><h1>📡 Прямой эфир</h1>
