@@ -154,12 +154,13 @@ echo "SRS ready on HTTP port $HTTP_PORT."
 echo "Starting a continuous maintenance slate while programme assets are prepared."
 
 play_maintenance_slate() {
-  echo "В эфире: профилактическая заставка после запуска сервера."
+  echo "В эфире: яркая анимированная техническая заставка канала."
   ffmpeg -hide_banner -nostdin -loglevel warning -re \
-    -f lavfi -i "color=c=0x102e52:s=1280x720:r=25" \
+    -f lavfi -i "color=c=0x243b83:s=1280x720:r=25" \
     -f lavfi -i "anullsrc=channel_layout=stereo:sample_rate=44100" \
-    -vf "drawbox=x=0:y=0:w=iw:h=8:color=0xffd35c:t=fill,drawbox=x=0:y=ih-8:w=iw:h=8:color=0x62d6df:t=fill,drawtext=fontfile=${WEATHER_FONT}:text='УВАЖАЕМЫЕ ЗРИТЕЛИ!':fontcolor=0xffe65a:fontsize=58:x=(w-text_w)/2:y=205:shadowcolor=black@0.35:shadowx=3:shadowy=3,drawtext=fontfile=${WEATHER_FONT}:text='НА КАНАЛЕ ПРОВОДЯТСЯ':fontcolor=white:fontsize=42:x=(w-text_w)/2:y=300,drawtext=fontfile=${WEATHER_FONT}:text='ТЕХНИЧЕСКИЕ РАБОТЫ':fontcolor=0xffe65a:fontsize=54:x=(w-text_w)/2:y=365,drawtext=fontfile=${WEATHER_FONT}:text='ЭФИР СКОРО ВОЗОБНОВИТСЯ':fontcolor=white:fontsize=30:x=(w-text_w)/2:y=455,drawtext=fontfile=${WEATHER_FONT}:text='ВМЕСТЕ ИНТЕРЕСНЕЕ':fontcolor=0xe5ffef:fontsize=22:x=(w-text_w)/2:y=535" \
-    -map 0:v:0 -map 1:a:0 -t 86400 -c:v libx264 -preset veryfast -tune zerolatency -threads 2 -pix_fmt yuv420p -r 25 -g 50 -b:v 900k -maxrate 900k -bufsize 1800k \
+    -loop 1 -framerate 25 -i /usr/local/srs/brand.png \
+    -filter_complex "[0:v]drawbox=x=0:y=0:w=iw:h=14:color=0xffd34f:t=fill,drawbox=x=0:y=ih-14:w=iw:h=14:color=0x49d5df:t=fill,drawbox=x=70+38*sin(t*0.8):y=112+16*cos(t*0.7):w=210:h=18:color=0xff6a9c@0.92:t=fill,drawbox=x=960+42*sin(t*0.65):y=545+20*cos(t*0.9):w=230:h=18:color=0x65dfa8@0.92:t=fill,drawbox=x=170+30*cos(t*0.6):y=590+18*sin(t*0.8):w=125:h=14:color=0xffd34f@0.9:t=fill,drawtext=fontfile=${WEATHER_FONT}:text='●':fontcolor=0xff6a9c:fontsize=72:x=100+45*sin(t*0.9):y=240+25*cos(t*0.7),drawtext=fontfile=${WEATHER_FONT}:text='●':fontcolor=0x64d9e7:fontsize=88:x=1080+35*cos(t*0.8):y=185+30*sin(t*0.7),drawtext=fontfile=${WEATHER_FONT}:text='●':fontcolor=0xffd34f:fontsize=54:x=285+30*sin(t*0.7):y=500+18*cos(t*0.9),drawtext=fontfile=${WEATHER_FONT}:text='ТЕХНИЧЕСКАЯ ПАУЗА':fontcolor=white:fontsize=58:box=1:boxcolor=0x172b65@0.78:boxborderw=24:x=(w-text_w)/2:y=265:shadowcolor=black@0.35:shadowx=3:shadowy=3,drawtext=fontfile=${WEATHER_FONT}:text='СКОРО ВЕРНЁМСЯ!':fontcolor=0xffff72:fontsize=48:x=(w-text_w)/2:y=385:shadowcolor=black@0.3:shadowx=2:shadowy=2,drawtext=fontfile=${WEATHER_FONT}:text='Спасибо, что вы с нами':fontcolor=white:fontsize=28:x=(w-text_w)/2:y=475[base];[2:v]scale=116:-1,format=rgba,colorchannelmixer=aa=0.96[logo];[base][logo]overlay=x=W-w-32:y=28:shortest=1[v]" \
+    -map "[v]" -map 1:a:0 -t 86400 -c:v libx264 -preset veryfast -tune zerolatency -threads 2 -pix_fmt yuv420p -r 25 -g 50 -b:v 900k -maxrate 900k -bufsize 1800k \
     -c:a aac -b:a 96k -ar 44100 -ac 2 -f flv rtmp://127.0.0.1/live/multiktv
 }
 
