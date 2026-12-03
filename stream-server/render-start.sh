@@ -194,18 +194,6 @@ make_channel_ident_video() {
   ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 "$CHANNEL_IDENT_VIDEO" >/dev/null
 }
 
-make_launch_countdown() {
-  local output="/tmp/multik-tv-launch-countdown.mp4"
-  echo "Создаю пятиминутный эфирный отсчёт до начала первой программы."
-  ffmpeg -hide_banner -nostdin -loglevel warning -y -t 300 \
-    -f lavfi -i "color=c=0x183b70:s=1280x720:r=25:d=300" \
-    -f lavfi -i "anullsrc=channel_layout=stereo:sample_rate=44100" \
-    -vf "drawbox=x=0:y=0:w=1280:h=16:color=0xffd35c:t=fill,drawbox=x=0:y=704:w=1280:h=16:color=0x62d6df:t=fill,drawtext=fontfile=${WEATHER_FONT}:text='ВЕЩАНИЕ НАЧНЁТСЯ ЧЕРЕЗ':fontcolor=white:fontsize=42:x=(w-text_w)/2:y=190,drawtext=fontfile=${WEATHER_FONT}:text='МУЛЬТИК ТВ':fontcolor=0xffdf79:fontsize=64:x=(w-text_w)/2:y=285,drawtext=fontfile=${WEATHER_FONT}:text='%{eif\\:floor((300-t)/60)\\:d\\:2}\\:%{eif\\:mod(ceil(300-t)\\,60)\\:d\\:2}':fontcolor=white:fontsize=112:borderw=3:bordercolor=0x102044:x=(w-text_w)/2:y=405,drawtext=fontfile=${WEATHER_FONT}:text='ПРИЯТНОГО ПРОСМОТРА!':fontcolor=0xbdeeff:fontsize=26:x=(w-text_w)/2:y=570" \
-    -map 0:v:0 -map 1:a:0 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -r 25 -g 50 \
-    -c:a aac -b:a 96k -ar 44100 -ac 2 -shortest -movflags +faststart "$output"
-  ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 "$output" >/dev/null
-}
-
 make_channel_opening() {
   local output="/tmp/multik-tv-opening.mp4"
   ffmpeg -hide_banner -nostdin -loglevel warning -y -t 8 \
@@ -856,9 +844,7 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 || ${#PROGRAM_ITEMS
     echo "STARTUP: first-launch countdown was already played; skipping it."
   else
     PLAY_FIRST_LAUNCH_COUNTDOWN=1
-    make_launch_countdown
-    touch "$FIRST_LAUNCH_MARKER"
-    echo "STARTUP: first-launch countdown generated; durable completion flag is not set."
+    echo "STARTUP: first-launch countdown will be generated directly into the live stream."
   fi
   make_channel_opening
   make_channel_promo
@@ -986,10 +972,12 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 || ${#PROGRAM_ITEMS
   if (( PLAY_FIRST_LAUNCH_COUNTDOWN )); then
     echo "STARTUP: показываю пятиминутный отсчёт первого запуска канала."
     if kill -0 "$SRS_PID" 2>/dev/null; then
-      ffmpeg -hide_banner -nostdin -loglevel warning -re -i "/tmp/multik-tv-launch-countdown.mp4" \
-          -map 0:v:0 -map 0:a:0 \
-          -vf "scale=640:360:force_original_aspect_ratio=decrease,pad=640:360:(ow-iw)/2:(oh-ih)/2,fps=20" \
-          -c:v libx264 -preset ultrafast -tune zerolatency -threads 1 -pix_fmt yuv420p -r 20 -g 40 \          -b:v 1200k -maxrate 1200k -bufsize 2400k \
+      ffmpeg -hide_banner -nostdin -loglevel warning -re \
+          -f lavfi -i "color=c=0x183b70:s=640x360:r=20:d=300" \
+          -f lavfi -i "anullsrc=channel_layout=stereo:sample_rate=44100:d=300" \
+          -vf "drawbox=x=0:y=0:w=640:h=8:color=0xffd35c:t=fill,drawbox=x=0:y=352:w=640:h=8:color=0x62d6df:t=fill,drawtext=fontfile=${WEATHER_FONT}:text='ВЕЩАНИЕ НАЧНЁТСЯ ЧЕРЕЗ':fontcolor=white:fontsize=24:x=(w-text_w)/2:y=92,drawtext=fontfile=${WEATHER_FONT}:text='МУЛЬТИК ТВ':fontcolor=0xffdf79:fontsize=38:x=(w-text_w)/2:y=145,drawtext=fontfile=${WEATHER_FONT}:text='%{eif\\:floor((300-t)/60)\\:d\\:2}\\:%{eif\\:mod(ceil(300-t)\\,60)\\:d\\:2}':fontcolor=white:fontsize=68:borderw=2:bordercolor=0x102044:x=(w-text_w)/2:y=205,drawtext=fontfile=${WEATHER_FONT}:text='ПРИЯТНОГО ПРОСМОТРА!':fontcolor=0xbdeeff:fontsize=17:x=(w-text_w)/2:y=310" \
+          -map 0:v:0 -map 1:a:0 -t 300 \
+          -c:v libx264 -preset ultrafast -tune zerolatency -threads 1 -pix_fmt yuv420p -r 20 -g 40 -b:v 450k -maxrate 450k -bufsize 900k \
           -c:a aac -b:a 96k -ar 44100 -ac 2 \
           -f flv rtmp://127.0.0.1/live/multiktv &
       COUNTDOWN_PID=$!
@@ -1064,6 +1052,7 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 || ${#PROGRAM_ITEMS
       countdown_result=0
       wait "$COUNTDOWN_PID" || countdown_result=$?
       if (( countdown_result == 0 )); then
+        touch "$FIRST_LAUNCH_MARKER"
         echo "STARTUP: пятиминутный отсчёт завершён; запускаю основную программу."
       else
         echo "WARNING: отсчёт завершился с кодом $countdown_result; перехожу к основному эфиру."
