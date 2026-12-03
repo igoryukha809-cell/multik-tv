@@ -181,6 +181,7 @@ footer{font-size:13px;color:#9eacd3}
 
 </style>
 <link rel="stylesheet" href="mult-tv-theme.css?v=20261203">
+<link rel="stylesheet" href="premium-player.css?v=20261204">
 </head>
 <body>
 <header><div class="top"><div class="brand">🌈 МУЛЬТИК ТВ</div><div><a href="auto-library.html">🤖 Автоподбор мультфильмов</a> · <a href="video-studio.html">🎬 Создать заставку</a> · <a href="index.html">← На главную</a></div></div>
@@ -200,76 +201,10 @@ footer{font-size:13px;color:#9eacd3}
         <span class="brand-name">МУЛЬТИК ТВ</span>
       </div>
     </div>
-    <video id="liveHlsPlayer" controls playsinline autoplay muted preload="auto"
+    <video id="liveHlsPlayer" playsinline autoplay muted preload="auto"
       title="Прямой эфир телеканала" aria-label="Прямой эфир телеканала"></video>
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js"></script>
-    <script>
-    (() => {
-      const video = document.getElementById('liveHlsPlayer');
-      const source = 'https://multik-tv-test-stream-yltl.onrender.com/live/multiktv.m3u8';
-      // Resolve the status node when an event fires: this script appears before
-      // the status paragraph in the document.
-      const fail = (message) => {
-        const status = document.getElementById('liveStreamStatus');
-        if (status) status.textContent = message;
-      };
-      video.addEventListener('playing', () => fail('Трансляция подключена. Для звука нажми значок динамика в плеере.'));
-      video.addEventListener('waiting', () => fail('Получаем следующие фрагменты эфира…'));
-      video.addEventListener('error', () => fail('Поток пока не удалось воспроизвести. Проверяем соединение…'));
-      if (window.Hls && Hls.isSupported()) {
-        const hls = new Hls({
-          enableWorker: true,
-          lowLatencyMode: false,
-          liveSyncDurationCount: 3,
-          manifestLoadingMaxRetry: 6,
-          levelLoadingMaxRetry: 6,
-          fragLoadingMaxRetry: 8,
-          manifestLoadingRetryDelay: 1000,
-          levelLoadingRetryDelay: 1000,
-          fragLoadingRetryDelay: 1000
-        });
-        let mediaRecoveryAttempted = false;
-        hls.loadSource(source);
-        hls.attachMedia(video);
-        hls.on(Hls.Events.MANIFEST_LOADING, () => fail('Подключаемся к эфирному серверу…'));
-        hls.on(Hls.Events.MANIFEST_PARSED, () => {
-          fail('Эфир найден. Запускаем воспроизведение…');
-          video.play().catch(() => fail('Поток найден. Нажми ▶ для начала просмотра.'));
-        });
-        hls.on(Hls.Events.FRAG_LOADED, () => {
-          if (video.paused) fail('Фрагменты эфира получены. Нажми ▶ для просмотра.');
-        });
-        hls.on(Hls.Events.ERROR, (_, data) => {
-          if (!data.fatal) return;
-          if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-            fail('Связь с эфиром прервалась. Повторно подключаемся…');
-            hls.startLoad();
-          } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !mediaRecoveryAttempted) {
-            mediaRecoveryAttempted = true;
-            fail('Восстанавливаем видеоплеер…');
-            hls.recoverMediaError();
-          } else {
-            fail('Не удалось восстановить эфир. Повторяем подключение…');
-            hls.destroy();
-            window.setTimeout(() => {
-              const retry = new Hls({ enableWorker: true, lowLatencyMode: false, liveSyncDurationCount: 3 });
-              retry.loadSource(source);
-              retry.attachMedia(video);
-              retry.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
-              retry.on(Hls.Events.ERROR, (_, retryError) => {
-                if (retryError.fatal) fail('Сервер пока не отвечает. Плеер попробует подключиться снова при обновлении страницы.');
-              });
-            }, 2000);
-          }
-        });
-      } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-        video.src = source;
-        video.play().catch(() => fail('Поток найден. Нажми ▶ для начала просмотра.'));
-      } else {
-        fail('Этот браузер не поддерживает воспроизведение HLS.');
-      }
-    })();
-    </script>
+    <script src="premium-player.js?v=20261204" defer></script>
   </div>
 </div>
 <p class="live-note" id="liveStreamStatus">Подключаем прямой эфир. Воспроизведение может начаться без звука; включи звук в плеере.</p>
