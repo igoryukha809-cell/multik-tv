@@ -1,22 +1,16 @@
-# Stream auto-diagnostics and AI repair
+# Stream auto-diagnostics and self-audit
 
-The repository includes two layers:
+The repository includes two available diagnostic tools:
 
 - `scripts/stream_autorepair.py` checks the Render health endpoint, HLS playlist, and up to five recent media segments.
-- `scripts/ai_stream_repair.py` sends the diagnostic report and a limited set of source files to the OpenAI Responses API. It accepts only a unified diff for two allowlisted files, checks the patch with `git apply --check`, and applies it only in the temporary GitHub Actions workspace.
-- `.github/workflows/stream-runtime-autodiagnostics.yml` runs every five minutes and can also be started manually from GitHub Actions.
+- `scripts/self_improving_agent.py` runs bounded repository checks: Python compilation, shell syntax, JSON parsing, unit tests, and Docker Compose validation. It writes a local `self-audit-report.json` report.
 
-## Required GitHub Actions secret
+## Scheduled diagnostics
 
-Add `OPENAI_API_KEY` as a repository Actions secret for AI analysis. The key is used only by the workflow and must never be committed to the repository or pasted into chat.
-
-Optional: add `RENDER_API_KEY` if a future recovery step is explicitly configured to request a Render redeploy. The current workflow does not automatically deploy AI changes.
+`.github/workflows/stream-runtime-autodiagnostics.yml` runs on a schedule and can also be started manually from GitHub Actions. Check the workflow summary to see the latest diagnostic result.
 
 ## Safety and deployment
 
-The AI agent cannot modify workflow files, secrets, deployment permissions, or arbitrary project files. It proposes changes only to:
+The self-audit tool does not silently rewrite source code or deploy changes. Review code changes before merging them. A successful repository check is not proof that the public stream is playing; verify the actual player and HLS output separately.
 
-- `stream-server/render-start.sh`
-- `scripts/stream_autorepair.py`
-
-The workflow runs Python compilation, shell syntax checks, and unit tests before opening a pull request. Review and merge the pull request only after the checks pass. A pull request is not proof that the public stream is playing; verify the actual player and HLS output separately.
+The AI repair script previously referenced in this document is not present in the repository, so no OpenAI API key is required for the currently available checks.
