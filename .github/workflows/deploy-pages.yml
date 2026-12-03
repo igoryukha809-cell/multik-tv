@@ -42,7 +42,7 @@ jobs:
           SITE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
           set -euo pipefail
-          for page in index.html channel.html live.html online-catalog.html video-studio.html tv.html open-animation.html guide.html weather-show.html games.html playout.html premieres.html parent-guide.html archive.html broadcast-guide.html age-ratings.html; do
+          for page in index.html channel.html live.html online-catalog.html video-studio.html tv.html open-animation.html guide.html weather-show.html games.html playout.html premieres.html parent-guide.html archive.html broadcast-guide.html age-ratings.html multik-ai.html broadcast-assistant.html; do
             echo "Checking $page"
             curl --fail --silent --show-error --retry 5 --retry-delay 3 "$SITE_URL$page" -o /dev/null
           done
@@ -106,6 +106,10 @@ jobs:
           if missing:
               raise SystemExit(f"Broadcast status missing fields: {sorted(missing)}")
           if status["streaming"] is True:
-              raise SystemExit("Static deployment must not claim a live stream without a verified streaming monitor.")
+              monitor = status.get("streamCheck") or {}
+              health = monitor.get("health") or {}
+              if monitor.get("ok") is not True or health.get("streaming") is not True or health.get("status") != "live":
+                  raise SystemExit("Live status requires a successful HLS monitor and a live health response.")
+
           print(f"Broadcast status verified: {status['state']}; streaming={status['streaming']}")
           PY
