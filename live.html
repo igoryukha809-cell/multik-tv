@@ -137,10 +137,10 @@ const onairProgram=document.getElementById('onairProgram');
 function updateOnAirClock(){if(onairClock)onairClock.textContent=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date())+' МСК';}
 updateOnAirClock();setInterval(updateOnAirClock,1000);
 function showOnAir(active,title){if(onairOverlay){onairOverlay.classList.toggle('visible',!!active);onairOverlay.setAttribute('aria-hidden',String(!active));}if(onairProgram&&title)onairProgram.textContent=title;}
-let hlsEngine=null, reconnectTimer=null, connectionTimer=null, recoveryTimer=null;
+let hlsEngine=null, reconnectTimer=null, connectionTimer=null, recoveryTimer=null, playbackStartTimer=null;
 let reconnectAttempts=0, connecting=false, mediaReady=false, hasPlayed=false, lastProgressAt=Date.now(), streamUrl='';
 player.autoplay=true;player.playsInline=true;player.preload='auto';player.muted=true;
-function clearConnectionTimer(){if(connectionTimer){clearTimeout(connectionTimer);connectionTimer=null;}}
+function clearConnectionTimer(){if(connectionTimer){clearTimeout(connectionTimer);connectionTimer=null;}if(playbackStartTimer){clearTimeout(playbackStartTimer);playbackStartTimer=null;}}
 function destroyHls(){if(recoveryTimer){clearTimeout(recoveryTimer);recoveryTimer=null;}if(hlsEngine){const old=hlsEngine;hlsEngine=null;try{old.destroy();}catch(e){}}}
 function showPlayer(){clearConnectionTimer();maintenance.classList.add('hidden');player.classList.remove('hidden');test.classList.add('hidden');placeholder.classList.add('hidden');}
 function scheduleReconnect(reason){
@@ -164,6 +164,7 @@ async function startAutomaticPlayback(){
  mediaReady=true;clearConnectionTimer();showPlayer();
  try{await player.play();statusEl.textContent='🟢 Прямой эфир воспроизводится. Звук можно включить в плеере.';}
  catch(error){statusEl.textContent='Поток готов. Нажмите Play в плеере, если воспроизведение не началось автоматически.';}
+ playbackStartTimer=setTimeout(()=>{if(!hasPlayed&&!player.paused)showMaintenance('Плеер получил адрес потока, но видеоданные не пошли.');},25000);
 }
 function selectRussianAudioTrack(){
  try{
@@ -188,7 +189,7 @@ fitButton?.addEventListener('click',()=>{
  fitButton.setAttribute('aria-pressed',String(crop));
 });
 player.addEventListener('playing',()=>{
- hasPlayed=true;mediaReady=true;lastProgressAt=Date.now();clearConnectionTimer();
+ hasPlayed=true;mediaReady=true;reconnectAttempts=0;lastProgressAt=Date.now();clearConnectionTimer();
  statusEl.textContent='🟢 Видеопоток действительно воспроизводится.';
  details.textContent='Получены и воспроизводятся медиаданные. При обрыве плеер автоматически подключится снова.';
  showOnAir(true,'МУЛЬТИК ТВ · Прямой эфир');
