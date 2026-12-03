@@ -159,9 +159,9 @@ make_rated_programme() {
   # Keep the corner badge for the first 4 seconds of the actual programme:
   # total continuous display is 8 seconds, then the badge disappears.
   # It is placed top-left, away from the channel logo at top-right.
-  ffmpeg -hide_banner -nostdin -loglevel warning -y -i "$source" \
-    -map 0:v:0 -map 0:a:0? \
-    -vf "scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=25,drawbox=x=34:y=20:w=80:h=56:color=white:t=fill:enable='lt(t,4)',drawbox=x=24:y=32:w=100:h=32:color=white:t=fill:enable='lt(t,4)',drawbox=x=38:y=24:w=72:h=48:color=${badge_color}:t=fill:enable='lt(t,4)',drawbox=x=28:y=36:w=92:h=24:color=${badge_color}:t=fill:enable='lt(t,4)',drawtext=fontfile=${WEATHER_FONT}:text='${rating}':fontcolor=white:fontsize=27:borderw=1:bordercolor=0x17415a:x=64-text_w/2:y=34:enable='lt(t,4)'" \
+  ffmpeg -hide_banner -nostdin -loglevel warning -y -i "$source" -loop 1 -framerate 25 -i /usr/local/srs/brand.png \
+    -filter_complex "[0:v]scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=25,drawbox=x=34:y=20:w=80:h=56:color=white:t=fill:enable='lt(t,4)',drawbox=x=24:y=32:w=100:h=32:color=white:t=fill:enable='lt(t,4)',drawbox=x=38:y=24:w=72:h=48:color=${badge_color}:t=fill:enable='lt(t,4)',drawbox=x=28:y=36:w=92:h=24:color=${badge_color}:t=fill:enable='lt(t,4)',drawtext=fontfile=${WEATHER_FONT}:text='${rating}':fontcolor=white:fontsize=27:borderw=1:bordercolor=0x17415a:x=64-text_w/2:y=34:enable='lt(t,4)'[base];[1:v]scale=112:112,format=rgba,colorchannelmixer=aa=0.88[logo];[base][logo]overlay=x=W-w-24:y=24:shortest=1[v]" \
+    -map "[v]" -map 0:a:0? \
     -c:v libx264 -preset ultrafast -pix_fmt yuv420p -r 25 -g 50 \
     -c:a aac -b:a 128k -ar 44100 -ac 2 -movflags +faststart "$output"
   ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 "$output" >/dev/null
