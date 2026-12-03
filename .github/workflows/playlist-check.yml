@@ -5,6 +5,7 @@ on:
     paths:
       - 'broadcast/playlist.json'
       - '.github/workflows/playlist-check.yml'
+      - 'scripts/stream_autorepair.py'
   workflow_dispatch:
   schedule:
     - cron: "17,47 * * * *"
@@ -136,6 +137,39 @@ jobs:
               "streaming": False
           }
           status_path.write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          PY
+
+      - name: Verify the actual video server and update the public status
+        env:
+          STREAM_BASE_URL: https://multik-tv-test-stream-yltl.onrender.com
+        shell: bash
+        run: |
+          set +e
+          python3 scripts/stream_autorepair.py > /tmp/stream-diagnosis.txt 2>&1
+          probe_result=$?
+          set -e
+          python3 - "$probe_result" <<'PY'
+          import json, sys
+          from pathlib import Path
+          status_path = Path("broadcast/status.json")
+          report_path = Path("stream-diagnosis.json")
+          status = json.loads(status_path.read_text(encoding="utf-8"))
+          try:
+              report = json.loads(report_path.read_text(encoding="utf-8"))
+          except Exception as exc:
+              report = {"ok": False, "diagnosis": ["Не удалось прочитать результат проверки видеосервера: " + str(exc)]}
+          server_ok = int(sys.argv[1]) == 0 and report.get("ok") is True
+          status["streamCheck"] = report
+          if status.get("state") == "playlist_ready_server_required" and server_ok:
+              status["state"] = "live"
+              status["streaming"] = True
+              status["message"] = "Плейлист и декларации прав проверены. Видеосервер подтвердил работающий HLS-сигнал."
+          elif status.get("state") == "playlist_ready_server_required":
+              status["streaming"] = False
+              status["message"] = "Плейлист и декларации прав проверены, но видеосервер пока не подтвердил работающий HLS-сигнал."
+          status["checkedAt"] = __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+          status_path.write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          print("Проверка видеосервера:", "подтверждён" if server_ok else "не подтверждён")
           PY
 
       - name: Save status
