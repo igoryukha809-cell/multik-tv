@@ -838,11 +838,7 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 || ${#PROGRAM_ITEMS
       SCHEDULE_INDEX="${BASH_REMATCH[1]}"
       source_index=$((SCHEDULE_INDEX - 1))
       schedule_programme="${PROGRAM_ITEMS[$source_index]}"
-      schedule_title="${schedule_programme##*/}"
-      schedule_title="${schedule_title%.*}"
-      schedule_title="${schedule_title//_/ }"
-      schedule_title="${schedule_title//-/ }"
-      schedule_title="${schedule_title#00-dialogue-}"
+      schedule_title="$(programme_title_for "$schedule_programme")"
       schedule_rating="$(programme_rating_for "$schedule_programme")"
       (( SCHEDULE_FIRST )) || printf ',' >> "$SCHEDULE_ITEMS_TMP"
       SCHEDULE_FIRST=0
