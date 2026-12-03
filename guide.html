@@ -33,6 +33,7 @@ input{padding:10px;border:1px solid #cfc3df;border-radius:10px;max-width:100%;bo
 
 </main><footer>© МУЛЬТИК ТВ · Собственная программа передач</footer>
 <script>
+
 const $=id=>document.getElementById(id);
 function dateParts(date,zone){return new Intl.DateTimeFormat("en-GB",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(date).reduce((o,p)=>(o[p.type]=p.value,o),{})}
 function wallTimeToDate(y,m,d,h,min,zone){let guess=Date.UTC(y,m-1,d,h,min);for(let i=0;i<3;i++){const p=dateParts(new Date(guess),zone),asUtc=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute);guess+=Date.UTC(y,m-1,d,h,min)-asUtc}return new Date(guess)}
@@ -56,37 +57,56 @@ const roster=[["🦊 Рыжик","Утреннее шоу — приветств
 function drawRoster(){const root=$("presenterRoster");if(!root)return;root.replaceChildren();roster.forEach(([name,job])=>{const el=document.createElement("div");el.className="item";const a=document.createElement("strong");a.textContent=name;const b=document.createElement("small");b.textContent=job;const d=document.createElement("div");d.append(a,b);el.append(d);root.append(el)})}
 async function drawSchedule(){
  const root=$("schedule"),now=new Date(),zone=selectedZone();
+ let liveItems=null,liveCurrent=null,liveNext=null;
+ try{
+  const response=await fetch("https://multik-tv-test-stream-yltl.onrender.com/broadcast/schedule.json?ts="+Date.now(),{cache:"no-store"});
+  if(response.ok){
+   const data=await response.json(),items=(data.items||[]).filter(x=>Number.isFinite(+x.startOffsetSeconds)&&Number.isFinite(+x.durationSeconds)&&+x.durationSeconds>0).sort((a,b)=>a.startOffsetSeconds-b.startOffsetSeconds);
+   const cycle=+data.cycleDurationSeconds,started=Date.parse(data.cycleStartedAt);
+   if(items.length&&cycle>0&&Number.isFinite(started)){
+    const elapsed=Math.max(0,(Date.now()-started)/1000),cycleNumber=Math.floor(elapsed/cycle),offset=elapsed%cycle;
+    let idx=items.findIndex(x=>offset>=+x.startOffsetSeconds&&offset<(+x.startOffsetSeconds + +x.durationSeconds));
+    if(idx<0)idx=items.reduce((best,x,i)=>+x.startOffsetSeconds<=offset?i:best,-1);
+    if(idx<0)idx=0;
+    const base=started+cycleNumber*cycle*1000,cur=items[idx],nxt=items[(idx+1)%items.length];
+    liveCurrent={item:cur,start:new Date(base+(+cur.startOffsetSeconds)*1000)};
+    liveNext={item:nxt,start:new Date(base+(+nxt.startOffsetSeconds+(idx===items.length-1?cycle:0))*1000)};
+    liveItems=items;
+   }
+  }
+ }catch(error){}
+ if(liveItems){
+  const fmt=x=>x.item.title+" · "+x.start.toLocaleTimeString("ru-RU",{timeZone:zone,hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+  $("current").textContent=fmt(liveCurrent);$("next").textContent=fmt(liveNext);
+  $("date").textContent="Фактическая последовательность текущего эфирного цикла · время вашего устройства";
+  root.replaceChildren();
+  liveItems.forEach(item=>{
+   const row=document.createElement("div");row.className="item";
+   if(item===liveCurrent.item)row.classList.add("active");
+   const t=document.createElement("div");t.className="time";
+   t.textContent="Эфир";
+   const body=document.createElement("div"),title=document.createElement("strong"),desc=document.createElement("small");
+   title.textContent=item.title;desc.textContent="Эфирный плейлист · "+(item.rating||"Возрастная маркировка уточняется");
+   body.append(title,desc);row.append(t,body);root.append(row);
+  });
+  return;
+ }
  try{
   const response=await fetch("./broadcast/schedule.json?ts="+Date.now(),{cache:"no-store"});
   if(!response.ok)throw Error("schedule unavailable");
-  const data=await response.json(),items=(data.items||[]).filter(x=>/^([01]\d|2[0-3]):[0-5]\d$/.test(x.time||"")).sort((a,b)=>a.time.localeCompare(b.time));
+  const data=await response.json(),items=(data.items||[]).filter(x=>/^([01]\\d|2[0-3]):[0-5]\\d$/.test(x.time||"")).sort((a,b)=>a.time.localeCompare(b.time));
   const scheduleZone=data.timezone||"Europe/Moscow",p=dateParts(now,scheduleZone),occurrences=[];
-  for(let offset=-1;offset<=1;offset++){
-   const day=new Date(Date.UTC(+p.year,+p.month-1,+p.day+offset));
-   const y=day.getUTCFullYear(),m=day.getUTCMonth()+1,d=day.getUTCDate();
-   items.forEach((item,index)=>{const [h,min]=item.time.split(":").map(Number);occurrences.push({item,index,start:wallTimeToDate(y,m,d,h,min,scheduleZone)})});
-  }
-  occurrences.sort((a,b)=>a.start-b.start);
-  let current=null,next=null;
+  for(let offset=-1;offset<=1;offset++){const day=new Date(Date.UTC(+p.year,+p.month-1,+p.day+offset));items.forEach((item,index)=>{const [h,min]=item.time.split(":").map(Number);occurrences.push({item,index,start:wallTimeToDate(day.getUTCFullYear(),day.getUTCMonth()+1,day.getUTCDate(),h,min,scheduleZone)})})}
+  occurrences.sort((a,b)=>a.start-b.start);let current=null,next=null;
   for(const entry of occurrences){if(entry.start<=now)current=entry;else{next=entry;break}}
   const fmt=entry=>entry?entry.item.title+" · "+entry.start.toLocaleTimeString("ru-RU",{timeZone:zone,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}):"—";
   $("current").textContent=fmt(current);$("next").textContent=fmt(next);
-  $("date").textContent=now.toLocaleDateString("ru-RU",{timeZone:zone,weekday:"long",day:"numeric",month:"long",year:"numeric"})+" · время вашего устройства";
+  $("date").textContent="Предварительная редакционная сетка · время вашего устройства";
   root.replaceChildren();
-  items.forEach(item=>{
-   const row=document.createElement("div");row.className="item";
-   if(current&&current.item.time===item.time&&current.item.title===item.title)row.classList.add("active");
-   const t=document.createElement("div");t.className="time";
-   const [h,min]=item.time.split(":").map(Number);
-   const start=wallTimeToDate(+p.year,+p.month,+p.day,h,min,scheduleZone);
-   t.textContent=start.toLocaleTimeString("ru-RU",{timeZone:zone,hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
-   const body=document.createElement("div"),title=document.createElement("strong"),desc=document.createElement("small");
-   title.textContent=item.title;desc.textContent=(item.description||"Программа канала")+" · "+(item.status==="planned"?"План выпуска":"Опубликовано");
-   body.append(title,desc);row.append(t,body);root.append(row);
-  });
-  if(!items.length)throw Error("empty schedule");
+  items.forEach(item=>{const row=document.createElement("div");row.className="item";if(current&&current.item.time===item.time&&current.item.title===item.title)row.classList.add("active");const t=document.createElement("div");t.className="time";const [h,min]=item.time.split(":").map(Number);const at=wallTimeToDate(+p.year,+p.month-1+1,+p.day,h,min,scheduleZone);t.textContent=at.toLocaleTimeString("ru-RU",{timeZone:zone,hour:"2-digit",minute:"2-digit",hourCycle:"h23"});const body=document.createElement("div"),title=document.createElement("strong"),desc=document.createElement("small");title.textContent=item.title;desc.textContent=(item.description||"Программа канала")+" · План выпуска";body.append(title,desc);row.append(t,body);root.append(row)});
  }catch(error){$("current").textContent="Расписание временно недоступно";$("next").textContent="Попробуйте обновить страницу";$("date").textContent="Не удалось загрузить общую сетку канала";root.replaceChildren();}
 }
 drawPrograms();drawRoster();drawSchedule();setInterval(drawSchedule,30000);
+
 
 </script></body></html>
