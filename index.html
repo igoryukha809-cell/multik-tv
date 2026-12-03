@@ -60,18 +60,24 @@ footer{background:#29234f;color:#e5e0f7;padding:24px 0;font-size:12px}.foot{disp
     const nowEl=$('scheduleNow'),nextEl=$('scheduleNext');
     try{
       const r=await fetch('./broadcast/schedule.json?ts='+Date.now(),{cache:'no-store'});
-      if(!r.ok) throw new Error('schedule unavailable');
-      const data=await r.json(),items=(data.items||[]).filter(x=>/^([01]\\d|2[0-3]):[0-5]\\d$/.test(x.time||'')).sort((a,b)=>a.time.localeCompare(b.time));
-      const parts=new Intl.DateTimeFormat('en-GB',{timeZone:data.timezone||'Europe/Moscow',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
-      const p=Object.fromEntries(parts.map(x=>[x.type,x.value])),minute=Number(p.hour)*60+Number(p.minute);
-      const today=items.map(x=>({...x,minute:Number(x.time.slice(0,2))*60+Number(x.time.slice(3))}));
-      let current=today.filter(x=>x.minute<=minute).at(-1),next=today.find(x=>x.minute>minute);
-      if(!current)current=today.at(-1);
-      if(!next)next=today[0];
-      const fmt=x=>x?x.time+' · '+x.title:'—';
+      if(!r.ok)throw new Error('schedule unavailable');
+      const data=await r.json(),scheduleZone=data.timezone||'Europe/Moscow';
+      const items=(data.items||[]).filter(x=>/^([01]\\d|2[0-3]):[0-5]\\d$/.test(x.time||'')).sort((a,b)=>a.time.localeCompare(b.time));
+      const partsAt=(date,zone)=>new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(date).reduce((o,p)=>(o[p.type]=p.value,o),{});
+      const wallDate=(y,m,d,h,min,zone)=>{let guess=Date.UTC(y,m-1,d,h,min);for(let i=0;i<3;i++){const p=partsAt(new Date(guess),zone),actual=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute);guess+=Date.UTC(y,m-1,d,h,min)-actual;}return new Date(guess);};
+      const localZone=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+      const todayParts=partsAt(new Date(),scheduleZone),occurrences=[];
+      for(let offset=-1;offset<=1;offset++){
+        const day=new Date(Date.UTC(+todayParts.year,+todayParts.month-1,+todayParts.day+offset));
+        items.forEach(item=>{const [h,min]=item.time.split(':').map(Number);occurrences.push({item,start:wallDate(day.getUTCFullYear(),day.getUTCMonth()+1,day.getUTCDate(),h,min,scheduleZone)});});
+      }
+      occurrences.sort((a,b)=>a.start-b.start);
+      let current=null,next=null;
+      for(const entry of occurrences){if(entry.start<=new Date())current=entry;else{next=entry;break;}}
+      const fmt=x=>x?x.start.toLocaleTimeString('ru-RU',{timeZone:localZone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'})+' · '+x.item.title:'—';
       nowEl.innerHTML='<b>По расписанию сейчас:</b> '+escapeHtml(fmt(current));
       nextEl.innerHTML='<b>Далее:</b> '+escapeHtml(fmt(next));
-      nowEl.title=nextEl.title='Время сетки: '+(data.timezone||'Europe/Moscow')+'. Это план, не подтверждение фактического эфира.';
+      nowEl.title=nextEl.title='Время показано по часовому поясу устройства. Сетка составлена для '+scheduleZone+'. Это план, а не подтверждение фактического эфира.';
     }catch(e){nowEl.textContent='По расписанию сейчас: данные временно недоступны';nextEl.textContent='Далее: данные временно недоступны';}
   }
   async function refreshBroadcast(){
