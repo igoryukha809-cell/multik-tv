@@ -152,6 +152,33 @@ footer{font-size:13px;color:#9eacd3}
 #broadcastTicker span{display:inline-block;padding-left:100%;animation:biTicker 32s linear infinite}
 @keyframes biTicker{to{transform:translateX(-100%)}}
 @media(max-width:520px){#broadcastInfo{left:2%;right:2%;bottom:2%}#broadcastInfo .bi-lower{padding:6px 8px;gap:6px}}
+
+/* Динамическая эфирная айдентика: оформление меняется по времени суток и типу блока. */
+#broadcastInfo{transition:filter .7s ease,transform .7s ease}
+#broadcastInfo .bi-clock{letter-spacing:.12em;background:#d93659ee;border:0;border-radius:4px 12px 4px 12px;padding:7px 12px;font-size:clamp(9px,1.3vw,13px)}
+#broadcastInfo .bi-block{border:0;border-radius:4px 12px 4px 12px;letter-spacing:.08em}
+#broadcastInfo .bi-lower{position:relative;overflow:hidden;border-left:0;border-radius:4px 16px 4px 16px;background:linear-gradient(100deg,var(--air-a,#4433a5),var(--air-b,#7954ca) 68%,var(--air-c,#e65d91));box-shadow:0 5px 18px #0005;transition:background .8s ease}
+#broadcastInfo .bi-lower:before{content:"";position:absolute;inset:0 auto 0 0;width:7px;background:var(--air-accent,#ffe17a)}
+#broadcastInfo .bi-lower:after{content:"";position:absolute;right:-20px;top:-50%;width:110px;height:200%;transform:rotate(22deg);background:#ffffff18}
+#broadcastInfo .bi-lower strong,#broadcastInfo .bi-lower span{position:relative;z-index:1}
+#broadcastTicker{border-radius:3px 10px 3px 10px;border-left:4px solid var(--air-accent,#ffe17a);background:var(--air-ticker,#10152be8)}
+#broadcastOverlay .channel-bug{filter:drop-shadow(0 5px 8px #0007);transition:transform .7s ease,filter .7s ease}
+#broadcastOverlay .brand-name{letter-spacing:-.06em}
+#broadcastOverlay .orb{animation:channelOrbFloat 5s ease-in-out infinite;transform-origin:center}
+#broadcastOverlay .orb-b{animation-delay:-1s}#broadcastOverlay .orb-c{animation-delay:-2s}#broadcastOverlay .orb-d{animation-delay:-3s}#broadcastOverlay .orb-e{animation-delay:-4s}
+#broadcastOverlay[data-daypart="morning"]{--air-a:#ed8b35;--air-b:#e85c83;--air-c:#7c54bf;--air-accent:#fff09a;--air-ticker:#713d48ed}
+#broadcastOverlay[data-daypart="day"]{--air-a:#167fa7;--air-b:#2778bf;--air-c:#6654c5;--air-accent:#ffe17a;--air-ticker:#102e50ed}
+#broadcastOverlay[data-daypart="evening"]{--air-a:#37318e;--air-b:#7444aa;--air-c:#d84f88;--air-accent:#ffc76d;--air-ticker:#20183fed}
+#broadcastOverlay[data-daypart="night"]{--air-a:#182b60;--air-b:#34427f;--air-c:#62508e;--air-accent:#9edbff;--air-ticker:#0b1533ed}
+#broadcastOverlay[data-daypart="morning"] .channel-bug{transform:translateY(1px) scale(1.02)}
+#broadcastOverlay[data-daypart="evening"] .channel-bug{transform:translateY(1px) scale(.98)}
+#broadcastOverlay[data-style="science"] .bi-lower{background:linear-gradient(100deg,#075b75,#197f9b 65%,#4c83c5)}
+#broadcastOverlay[data-style="nature"] .bi-lower{background:linear-gradient(100deg,#24633e,#438c55 65%,#a4a83c)}
+#broadcastOverlay[data-style="games"] .bi-lower{background:linear-gradient(100deg,#6130a0,#a43f9c 65%,#e45d80)}
+#broadcastOverlay[data-style="stories"] .bi-lower{background:linear-gradient(100deg,#8a4c32,#bd7544 65%,#d89d4c)}
+@keyframes channelOrbFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){#broadcastOverlay .orb{animation:none!important}#broadcastInfo,#broadcastOverlay .channel-bug{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -166,10 +193,10 @@ footer{font-size:13px;color:#9eacd3}
 <h2>🔴 Прямой эфир МУЛЬТИК ТВ</h2>
 <div class="screen">
   <div class="live-player">
-    <div id="holidayBumper" aria-live="polite" aria-atomic="true"><div class="hb-bg"></div><div class="hb-rays"></div><div class="hb-confetti"></div><div class="hb-content"><div class="hb-character" id="hbCharacter">🦊</div><div class="hb-title" id="hbTitle">С праздником!</div><p class="hb-sub" id="hbSub">Пусть каждый день будет ярким!</p><div class="hb-logo">НАШ КАНАЛ</div></div></div><div id="airPromo" aria-live="polite" aria-atomic="true"><div class="promo-inner"><div class="promo-label">ОБЪЯВЛЕНИЕ НАШЕГО КАНАЛА</div><div class="promo-deco" id="airEmoji">⭐ 🏆 ✨</div><h2 id="airTitle">Скоро в эфире!</h2><p id="airText"></p><div class="promo-progress"><i></i></div></div></div><div id="broadcastInfo" aria-live="off"><div class="bi-top"><span class="bi-block" id="biBlock">ЭФИРНЫЙ БЛОК</span><span class="bi-clock" id="biClock">--:--</span></div><div class="bi-lower"><strong id="biTitle">Добро пожаловать!</strong><span id="biSubtitle">Впереди новые открытия</span></div><div id="broadcastTicker"><span id="biTickerText">Новости канала · Погода · Игры и открытия · Следите за расписанием на сайте</span></div></div><div id="broadcastOverlay" aria-hidden="true">
+    <div id="holidayBumper" aria-live="polite" aria-atomic="true"><div class="hb-bg"></div><div class="hb-rays"></div><div class="hb-confetti"></div><div class="hb-content"><div class="hb-character" id="hbCharacter">🦊</div><div class="hb-title" id="hbTitle">С праздником!</div><p class="hb-sub" id="hbSub">Пусть каждый день будет ярким!</p><div class="hb-logo">НАШ КАНАЛ</div></div></div><div id="airPromo" aria-live="polite" aria-atomic="true"><div class="promo-inner"><div class="promo-label">ОБЪЯВЛЕНИЕ НАШЕГО КАНАЛА</div><div class="promo-deco" id="airEmoji">⭐ 🏆 ✨</div><h2 id="airTitle">Скоро в эфире!</h2><p id="airText"></p><div class="promo-progress"><i></i></div></div></div><div id="broadcastInfo" aria-live="off"><div class="bi-top"><span class="bi-block" id="biBlock">ЭФИРНЫЙ БЛОК</span><span class="bi-clock" id="biClock">ПРЯМОЙ ЭФИР</span></div><div class="bi-lower"><strong id="biTitle">Добро пожаловать!</strong><span id="biSubtitle">Впереди новые открытия</span></div><div id="broadcastTicker"><span id="biTickerText">Новости канала · Погода · Игры и открытия · Следите за расписанием на сайте</span></div></div><div id="broadcastOverlay" aria-hidden="true">
       <div class="channel-bug">
         <span class="brand-orbit"><i class="orb orb-a"></i><i class="orb orb-b"></i><i class="orb orb-c"></i><i class="orb orb-d"></i><i class="orb orb-e"></i></span>
-        <span class="brand-name">НАШ КАНАЛ</span>
+        <span class="brand-name">МУЛЬТИК ТВ</span>
       </div>
     </div>
     <video id="liveHlsPlayer" controls playsinline autoplay muted preload="auto"
@@ -400,7 +427,7 @@ const biBlocks=[
  {from:23,to:6,label:'НОЧНОЙ РЕЖИМ',title:'Ночной повтор',sub:'Архивные и повторные выпуски по плану канала.'}
 ];
 const biTickerItems=['Новости канала: новые выпуски публикуются после проверки','Погода: прогноз по городам — в погодной рубрике','Творческая мастерская: присылай идеи без личных данных','«Звёздный выбор»: сезонная премия авторских проектов','Телепрограмма и архив доступны на сайте канала'];
-function updateBroadcastInfo(){const d=new Date(),h=d.getHours(),m=d.getMinutes();const b=biBlocks.find(x=>x.from<x.to?h>=x.from&&h<x.to:h>=x.from||h<x.to)||biBlocks[0];const clock=document.getElementById('biClock');if(clock)clock.textContent=d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});const label=document.getElementById('biBlock');if(label)label.textContent=b.label;const title=document.getElementById('biTitle');if(title)title.textContent=b.title;const sub=document.getElementById('biSubtitle');if(sub)sub.textContent=b.sub;const ticker=document.getElementById('biTickerText');if(ticker)ticker.textContent=biTickerItems.join('  ✦  ');}
+function updateBroadcastInfo(){const d=new Date(),h=d.getHours();const b=biBlocks.find(x=>x.from<x.to?h>=x.from&&h<x.to:h>=x.from||h<x.to)||biBlocks[0];const part=h>=6&&h<10?'morning':h>=10&&h<17?'day':h>=17&&h<23?'evening':'night';const overlay=document.getElementById('broadcastOverlay');if(overlay)overlay.dataset.daypart=part;const label=document.getElementById('biBlock');if(label)label.textContent=b.label;const title=document.getElementById('biTitle');if(title)title.textContent=b.title;const sub=document.getElementById('biSubtitle');if(sub)sub.textContent=b.sub;const ticker=document.getElementById('biTickerText');if(ticker)ticker.textContent=biTickerItems.join('  ✦  ');}
 updateBroadcastInfo();setInterval(updateBroadcastInfo,30000);
 
 const overlay=document.getElementById('broadcastOverlay');
@@ -428,12 +455,13 @@ const holidays=[
  {id:'channel-birthday',test:(m,d)=>m===11&&d===17}
 ];
 function applyBroadcastTheme(){
- const now=new Date(),m=now.getMonth()+1,d=now.getDate();
+ const now=new Date(),m=now.getMonth()+1,d=now.getDate(),h=now.getHours();
  const season=m===12||m<=2?seasons[0]:m<=5?seasons[1]:m<=8?seasons[2]:seasons[3];
- const holiday=holidays.find(h=>h.test(m,d));
+ const holiday=holidays.find(x=>x.test(m,d));
+ const daypart=h>=6&&h<10?'morning':h>=10&&h<17?'day':h>=17&&h<23?'evening':'night';
  overlay.dataset.season=season.name;
- if(holiday)overlay.dataset.holiday=holiday.id;
- else delete overlay.dataset.holiday;
+ overlay.dataset.daypart=daypart;
+ if(holiday)overlay.dataset.holiday=holiday.id;else delete overlay.dataset.holiday;
 }
 applyBroadcastTheme();
 
