@@ -6,9 +6,6 @@ if(!video||!host||host.dataset.premiumReady)return;
 host.dataset.premiumReady='1';
 const source='https://multik-tv-test-stream-yltl.onrender.com/live/multiktv.m3u8';
 let hls=null,retryTimer=0,retries=0,qualitySelect=null;
-const state=document.createElement('div');state.className='premium-player-top';
-state.innerHTML='<span class="premium-player-state"><i></i><span>ПОДКЛЮЧЕНИЕ</span></span>';
-host.append(state);
 const vignette=document.createElement('div');vignette.className='premium-player-vignette';host.append(vignette);
 const error=document.createElement('div');error.className='premium-error';error.innerHTML='<div class="premium-error-card"><div class="error-icon">📡</div><strong>Временно нет сигнала</strong><p>Плеер продолжит попытки подключения. Можно попробовать ещё раз вручную.</p><button type="button">Повторить подключение</button></div>';host.append(error);
 const bar=document.createElement('div');bar.className='premium-player-controls';
@@ -16,13 +13,9 @@ bar.innerHTML='<button class="pp-main" type="button" aria-label="Воспрои�
 host.append(bar);
 const main=bar.querySelector('.pp-main'),mute=bar.querySelector('.pp-mute'),volume=bar.querySelector('.pp-volume-range'),full=bar.querySelector('.pp-fullscreen');
 qualitySelect=bar.querySelector('.pp-quality');
-const foot=document.createElement('div');foot.className='premium-player-foot';
-foot.innerHTML='<div class="pp-program"><div class="pp-program-mark">▶</div><div class="pp-program-copy"><small>ТЕЛЕВИЗИОННЫЙ КАНАЛ</small><strong>Прямой эфир</strong></div></div><div class="pp-foot-meta">16:9 · HD PLAYER</div>';
-const screen=host.closest('.screen');if(screen)screen.append(foot);
-function setState(label,kind=''){
- const badge=state.querySelector('.premium-player-state');badge.className='premium-player-state'+(kind?' '+kind:'');badge.querySelector('span').textContent=label;
-}
-function say(message){if(status)status.textContent=message;}
+const screen=host.closest('.screen');
+function setState(){}
+function say(){}
 function syncPlay(){const playing=!video.paused&&!video.ended;main.innerHTML=playing?'<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';main.setAttribute('aria-label',playing?'Пауза':'Воспроизвести');}
 function syncMute(){const off=video.muted||video.volume===0;mute.innerHTML=off?'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3zm13.6 0-1.4 1.4 2.1 2.1-2.1 2.1 1.4 1.4 2.1-2.1 2.1 2.1 1.4-1.4-2.1-2.1 2.1-2.1-1.4-1.4-2.1 2.1z"/></svg>':'<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a3.5 3.5 0 0 0-2-3.16v6.32a3.5 3.5 0 0 0 2-3.16zM14.5 3.23v2.06a7 7 0 0 1 0 13.42v2.06a9 9 0 0 0 0-17.54z"/></svg>';mute.setAttribute('aria-label',off?'Включить звук':'Выключить звук');}
 function fillQuality(){if(!hls||!hls.levels)return;const old=qualitySelect.value;qualitySelect.innerHTML='<option value="-1">Авто</option>';hls.levels.forEach((level,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=level.height?level.height+'p':Math.round((level.bitrate||0)/1000)+' кбит/с';qualitySelect.append(o)});qualitySelect.value=[...qualitySelect.options].some(o=>o.value===old)?old:'-1';qualitySelect.disabled=hls.levels.length<2;}
