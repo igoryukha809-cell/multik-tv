@@ -1,7 +1,16 @@
-const CACHE = 'multik-tv-shell-v5';
+const CACHE = 'multik-tv-shell-v6';
 const CORE = [
   './',
   './index.html',
+  './premieres.html',
+  './parent-guide.html',
+  './guide.html',
+  './programs.html',
+  './news.html',
+  './archive.html',
+  './broadcast-guide.html',
+  './age-ratings.html',
+  './broadcast/schedule.json',
   './manifest.webmanifest',
   './icon.svg',
   './styles.css',
