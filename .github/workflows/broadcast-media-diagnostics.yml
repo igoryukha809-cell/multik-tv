@@ -1,72 +1,42 @@
-name: AI broadcast audio-video diagnostics
+name: Broadcast technical diagnostics
 on:
   push:
     paths:
       - ".github/workflows/broadcast-media-diagnostics.yml"
-      - "scripts/ai_broadcast_review.py"
       - "scripts/broadcast_media_probe.py"
   workflow_dispatch:
   schedule:
     - cron: "*/15 * * * *"
 permissions:
-  contents: write
+  contents: read
 concurrency:
-  group: broadcast-ai-report
+  group: broadcast-technical-diagnostics
   cancel-in-progress: false
 jobs:
   inspect-live-hls:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     env:
-      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       STREAM_URL: https://multik-tv-test-stream-yltl.onrender.com/live/multiktv.m3u8
-      AI_REPORT_PATH: broadcast/ai-status.json
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: main
       - name: Install FFmpeg
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg
-      - name: Inspect technical HLS health
+      - name: Check HLS audio and video
         continue-on-error: true
         run: |
           python3 scripts/broadcast_media_probe.py | tee /tmp/broadcast-report.json
           {
-            echo "## Техническая проверка HLS"
+            echo "## Техническая диагностика HLS"
             cat /tmp/broadcast-report.json
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: AI review of sampled video and audio
-        id: ai
-        continue-on-error: true
-        run: |
-          python3 scripts/ai_broadcast_review.py | tee /tmp/broadcast-ai-report.json
-          {
-            echo "## ИИ-анализ эфира"
-            cat /tmp/broadcast-ai-report.json
-          } >> "$GITHUB_STEP_SUMMARY"
-      - name: Publish AI report for the AI centre
-        if: always()
-        shell: bash
-        run: |
-          if [ ! -f broadcast/ai-status.json ]; then
-            mkdir -p broadcast
-            printf '{"status":"error","aiEnabled":false,"summary":"Отчёт ИИ пока не создан."}\n' > broadcast/ai-status.json
-          fi
-          if [ -n "$(git status --porcelain -- broadcast/ai-status.json)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add broadcast/ai-status.json
-            git commit -m "chore: publish AI broadcast diagnosis"
-            git pull --rebase origin main
-            git push
-          fi
-      - name: Upload raw diagnostic
+      - name: Save diagnostic artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: broadcast-media-diagnostic
+          name: broadcast-technical-diagnostic
           path: /tmp/broadcast-report.json
           if-no-files-found: ignore
           retention-days: 7
