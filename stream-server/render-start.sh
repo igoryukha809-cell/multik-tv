@@ -883,6 +883,9 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 || ${#PROGRAM_ITEMS
     exit 1
   fi
   echo "Единый файл готов; запускаю один циклический MP4-поток."
+  # Define HLS probe targets before either the countdown or main publisher starts.
+  manifest_url="http://127.0.0.1:${HTTP_PORT}/live/multiktv.m3u8"
+  manifest_file="/tmp/multik-tv-live-check.m3u8"
   if (( PLAY_FIRST_LAUNCH_COUNTDOWN )); then
     echo "STARTUP: показываю пятиминутный отсчёт первого запуска канала."
     if kill -0 "$SRS_PID" 2>/dev/null; then
@@ -910,7 +913,7 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 || ${#PROGRAM_ITEMS
           startup_segment="$(printf '%s' "$startup_segment" | tr -d '\r' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
           startup_segment="${startup_segment%%#*}"
           if [[ -z "${startup_segment%%\?*}" ]]; then
-            startup_segment="$(find "$HEALTH_DIR/live" -maxdepth 1 -type f -name 'multiktv-*.ts' -printf '%T@ %f\\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2-)"
+            startup_segment="$(find "$HEALTH_DIR/live" -maxdepth 1 -type f -name 'multiktv-*.ts' -printf '%T@ %f\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2-)"
           fi
           if [[ -n "$startup_segment" ]]; then
             startup_segment_path="${startup_segment%%\?*}"
@@ -949,7 +952,7 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 || ${#PROGRAM_ITEMS
       fi
     fi
   else
-    echo "STARTUP: пропускаю заставку — первый запуск уже отмечен в постоянной базе."
+    echo "STARTUP: пропускаю заставку — постоянный флаг первого запуска уже установлен."
   fi
   restart_delay=2
   while kill -0 "$SRS_PID" 2>/dev/null; do
