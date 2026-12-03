@@ -1074,45 +1074,58 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 || ${#PROGRAM_ITEMS
           exit 1
         fi
         if curl -fsS --connect-timeout 2 --max-time 4 "$manifest_url" -o "$manifest_file"; then
-          segment="$(awk '!/^#/ && NF {last=$0} END {print last}' "$manifest_file")"
-          segment="$(printf '%s' "$segment" | tr -d '\r' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
-          segment="${segment%%#*}"
-          segment_path="${segment%%\?*}"
-          if [[ -z "$segment_path" ]]; then
-            # The HLS manifest may lag the segment writer; inspect finalized local TS files.
-            segment="$(find "$HEALTH_DIR/live" -maxdepth 1 -type f -name 'multiktv-*.ts' -printf '%T@ %f\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2-)"
-            if [[ -n "$segment" ]]; then
-              segment_path="/live/$segment"
-              echo "WATCHDOG: filesystem fallback progress check: $segment"
-            else
-              segment_path=""
-            fi
-          fi
-          if [[ -n "$segment_path" ]]; then
-            # Keep the full URI query string: SRS may require hls_ctx to serve a segment.
+          # Probe several recent playlist entries: the newest TS may still be open.
+          progress_confirmed=0
+          while IFS= read -r segment; do
+            segment="$(printf '%s' "$segment" | tr -d '\r' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+            segment="${segment%%#*}"
+            segment_path="${segment%%\?*}"
+            [[ -n "$segment_path" && "$segment_path" == *.ts ]] || continue
             case "$segment" in
               http://*|https://*) segment_url="$segment" ;;
               /*) segment_url="http://127.0.0.1:${HTTP_PORT}${segment}" ;;
               live/*) segment_url="http://127.0.0.1:${HTTP_PORT}/${segment}" ;;
               *) segment_url="http://127.0.0.1:${HTTP_PORT}/live/${segment#./}" ;;
             esac
-            segment_bytes="$(curl -fsS --connect-timeout 2 --max-time 4 "$segment_url" -o /dev/null -w '%{size_download}' 2>/dev/null || echo 0)"
-            if [[ "$segment_bytes" =~ ^[0-9]+$ ]] && (( segment_bytes >= 188 )); then
-              if [[ "$segment_path" != "$last_segment" ]]; then
-                last_segment="$segment_path"
-                last_change=$SECONDS
-                write_health "live" "HLS media segment is advancing"
-                advancing_segments=$((advancing_segments + 1))
-                echo "WATCHDOG: confirmed advancing media segment $advancing_segments."
-                if (( advancing_segments >= 2 && health_live == 0 )); then
-                  write_health "live" "HLS playlist advanced through multiple downloadable media segments"
-                  echo "LIVE: continuous HLS progress confirmed by multiple finalized segments."
-                  health_live=1
-                fi
-              fi
-            else
-              echo "WATCHDOG: newest HLS media segment is not downloadable or is too small."
+            segment_probe="$(curl -sS --connect-timeout 2 --max-time 4 -o /dev/null -w '%{http_code} %{size_download}' "$segment_url" 2>&1 || true)"
+            segment_http="${segment_probe%% *}"
+            segment_size="${segment_probe#* }"
+            if [[ "$segment_http" == "200" && "$segment_size" =~ ^[0-9]+$ ]] && (( segment_size >= 188 )); then
+              progress_confirmed=1
+              break
             fi
+          done < <(awk '!/^#/ && NF {a[++n]=$0} END {for(i=n;i>0;i--) print a[i]}' "$manifest_file" | head -n 5)
+          # If playlist entries are temporarily unavailable, probe recent finalized files.
+          if (( progress_confirmed == 0 )); then
+            while IFS= read -r segment; do
+              [[ -n "$segment" ]] || continue
+              segment_path="/live/$segment"
+              segment_url="http://127.0.0.1:${HTTP_PORT}${segment_path}"
+              segment_probe="$(curl -sS --connect-timeout 2 --max-time 4 -o /dev/null -w '%{http_code} %{size_download}' "$segment_url" 2>&1 || true)"
+              segment_http="${segment_probe%% *}"
+              segment_size="${segment_probe#* }"
+              echo "WATCHDOG: fallback progress probe file=$segment result=$segment_probe"
+              if [[ "$segment_http" == "200" && "$segment_size" =~ ^[0-9]+$ ]] && (( segment_size >= 188 )); then
+                progress_confirmed=1
+                break
+              fi
+            done < <(find "$HEALTH_DIR/live" -maxdepth 1 -type f -name 'multiktv-*.ts' -printf '%T@ %f\n' 2>/dev/null | sort -nr | head -n 5 | cut -d' ' -f2-)
+          fi
+          if (( progress_confirmed )); then
+            if [[ "$segment_path" != "$last_segment" ]]; then
+              last_segment="$segment_path"
+              last_change=$SECONDS
+              write_health "live" "HLS media segment is advancing"
+              advancing_segments=$((advancing_segments + 1))
+              echo "WATCHDOG: confirmed advancing media segment $advancing_segments: $segment_path."
+              if (( advancing_segments >= 2 && health_live == 0 )); then
+                write_health "live" "HLS playlist advanced through multiple downloadable media segments"
+                echo "LIVE: continuous HLS progress confirmed by multiple finalized segments."
+                health_live=1
+              fi
+            fi
+          else
+            echo "WATCHDOG: no recent finalized HLS segment could be downloaded."
           fi
           if (( SECONDS - last_change >= 30 )); then
             echo "WATCHDOG: HLS segment stalled for 30 seconds (no new downloadable segment); restarting FFmpeg."
