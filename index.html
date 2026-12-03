@@ -4,91 +4,132 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff">
-<meta name="description" content="МУЛЬТИК ТВ — прямой эфир, телепрограмма, новые видео, мультфильмы и игры.">
+<meta name="description" content="МУЛЬТИК ТВ — детский интернет-телеканал. Прямой эфир, телепрограмма и авторские передачи.">
 <title>МУЛЬТИК ТВ — детский телеканал</title>
-<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes">
-<style>
-:root{--ink:#302d52;--muted:#77758d;--purple:#6245b8;--pink:#ed6099;--line:#eae8f1;--bg:#fff}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#fff;color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif}a{color:inherit;text-decoration:none}
-.rainbow{height:6px;background:linear-gradient(90deg,#f15e9c,#ffd65a,#67cda7,#52c7e8,#9273e6)}
-header{background:#fff;border-bottom:1px solid var(--line)}.wrap{width:min(1160px,calc(100% - 36px));margin:auto}.head{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:22px}
-.brand{display:flex;align-items:center;gap:11px;white-space:nowrap;color:#5a40b1;font-size:24px;font-weight:1000}.brand-mark{width:48px;height:48px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(135deg,#ffe16b,#ff9cbd 55%,#9b83ed);font-size:27px}
-.nav{display:flex;align-items:center;gap:24px;flex-wrap:wrap;font-size:13px;font-weight:850;color:#55516e}.nav a:hover{color:var(--pink)}
-main{padding:24px 0 48px}.section{margin:0 0 34px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:15px}.section-head h1,.section-head h2{font-size:clamp(23px,3vw,29px);line-height:1.15;margin:0;color:#35305f}.section-head a{font-size:12px;color:var(--purple);font-weight:950;white-space:nowrap}.section-sub{margin:4px 0 0;color:var(--muted);font-size:12px}
-.onair-grid{display:grid;grid-template-columns:1.35fr .8fr;gap:16px}.onair-screen{min-height:250px;aspect-ratio:16/8.5;border-radius:18px;background:radial-gradient(circle at 50% 35%,#a99be9,#604da9 57%,#30265e);display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;position:relative;overflow:hidden;padding:20px}.onair-screen:before{content:"";position:absolute;width:230px;height:230px;border:24px solid #ffffff18;border-radius:50%;right:-55px;bottom:-145px}.onair-screen:after{content:"";position:absolute;top:18px;right:22px;width:92px;height:76px;border-radius:50%;background:radial-gradient(circle at 28% 28%,#fff8 0 7%,transparent 8%),radial-gradient(circle at 32% 35%,#ffcf58 0 22%,#f49b48 23% 29%,transparent 30%),radial-gradient(circle at 68% 30%,#78d8d0 0 20%,#4ab8ba 21% 28%,transparent 29%),radial-gradient(circle at 52% 72%,#f08bb8 0 23%,#ce5f9e 24% 31%,transparent 32%);filter:drop-shadow(0 5px 5px #21134b44);opacity:.96}.screen-icon{font-size:68px;filter:drop-shadow(0 5px 3px #21134b66)}.screen-label{font-weight:950;font-size:clamp(20px,3vw,30px)}.screen-sub{color:#eee9ff;font-size:13px}.live-info{border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;justify-content:center}.live-pill{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:950;color:#a4476c;background:#fff0f5;border-radius:99px;padding:7px 10px;width:max-content}.live-pill i{width:7px;height:7px;background:#e65b83;border-radius:50%}.live-info h3{font-size:21px;margin:13px 0 5px}.live-info p{font-size:12px;color:var(--muted);margin:0}.clock{font-variant-numeric:tabular-nums;font-weight:950;color:#654bb9;margin-top:13px}
-.video-grid,.show-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.video-card,.show-card{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;transition:transform .18s,box-shadow .18s}.video-card:hover,.show-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px #29204b12}.video-art,.show-art{height:145px;display:grid;place-items:center;font-size:58px;background:linear-gradient(135deg,#ffe69b,#ffabc5)}.video-card:nth-child(4n+2) .video-art,.show-card:nth-child(4n+2) .show-art{background:linear-gradient(135deg,#b4ebdc,#93d7ed)}.video-card:nth-child(4n+3) .video-art,.show-card:nth-child(4n+3) .show-art{background:linear-gradient(135deg,#d4c4ff,#f1b9df)}.video-card:nth-child(4n) .video-art,.show-card:nth-child(4n) .show-art{background:linear-gradient(135deg,#b7dfff,#a9e6e2)}.card-body{padding:13px 14px 15px}.card-body h3{font-size:14px;margin:0 0 4px}.card-body p{font-size:11px;color:var(--muted);margin:0}
-.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.game-card{border:1px solid var(--line);border-radius:17px;padding:20px;background:linear-gradient(120deg,#f1f9ff,#f7f0ff)}.game-card h3{margin:0 0 5px}.game-card p{font-size:12px;color:var(--muted);margin:0 0 12px}.game-link{display:inline-block;color:var(--purple);font-size:12px;font-weight:950}
-footer{background:#29234f;color:#e5e0f7;padding:24px 0;font-size:12px}.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.foot a{color:#fff}
-@media(max-width:850px){.nav{gap:14px}.video-grid,.show-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:650px){.head{padding:12px 0;align-items:flex-start;flex-direction:column;gap:10px}.brand{font-size:20px}.brand-mark{width:42px;height:42px}.nav{width:100%;flex-wrap:nowrap;overflow-x:auto;gap:18px;padding:2px 0 7px;white-space:nowrap;scrollbar-width:thin}.onair-grid{grid-template-columns:1fr}.onair-screen{min-height:190px}.games{grid-template-columns:1fr}.section-head h1,.section-head h2{font-size:23px}}
-@media(max-width:420px){.wrap{width:calc(100% - 26px)}.video-grid,.show-grid{gap:8px}.video-art,.show-art{height:105px;font-size:47px}.card-body{padding:10px}.card-body h3{font-size:12px}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-</style>
-
-<style id="mult-inspired-layout">
-.home-main{padding-top:24px!important}.hero-showcase{display:grid;grid-template-columns:1.65fr 1fr;gap:16px;margin:0 0 38px}
-.hero-feature{min-height:310px;position:relative;overflow:hidden;border-radius:22px;padding:clamp(24px,4vw,48px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;color:#fff;background:linear-gradient(115deg,#392879,#6749b5 55%,#d56ca6)}
-.hero-feature:before{content:"";position:absolute;width:320px;height:320px;border:42px solid #ffffff18;border-radius:50%;right:-78px;bottom:-205px}.hero-feature:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;right:12%;top:-82px;background:linear-gradient(135deg,#ffe18a,#f78db4);opacity:.9;box-shadow:0 0 0 22px #ffffff12,0 0 0 44px #ffffff0a}
-.hero-kicker{position:relative;z-index:1;font-size:11px;font-weight:900;letter-spacing:.16em;color:#ffe6a3}.hero-title{position:relative;z-index:1;max-width:520px;margin:12px 0;font-size:clamp(32px,5vw,58px);line-height:1.02;font-weight:1000;letter-spacing:-.04em}.hero-description{position:relative;z-index:1;max-width:440px;color:#f1eaff;font-size:15px}.hero-more{position:relative;z-index:1;margin-top:25px;padding:11px 16px;border-radius:30px;background:#fff;color:#50358f;font-size:13px;font-weight:900}.hero-more b{padding-left:12px}.hero-orbit{position:absolute;z-index:1;color:#ffe58c;text-shadow:0 4px 14px #28135b66}.orbit-a{right:24%;top:25%;font-size:48px}.orbit-b{right:8%;bottom:24%;font-size:34px}.hero-planet{position:absolute;right:20%;bottom:6%;font-size:94px;color:#8ce0d0;text-shadow:0 8px 20px #26165b66}
-.hero-side{display:grid;grid-template-rows:1fr 1fr;gap:16px}.hero-tile{border-radius:20px;padding:20px;display:flex;flex-direction:column;justify-content:center;gap:5px;overflow:hidden;color:#302d52}.hero-tile>span{font-size:35px}.hero-tile b{font-size:17px}.hero-tile small{font-size:12px;color:#55516e}.tile-mint{background:linear-gradient(120deg,#d8f5e9,#8dd9cf)}.tile-pink{background:linear-gradient(120deg,#ffe1e8,#f3a4c5)}
-.section{margin-bottom:42px}.section-head{margin-bottom:17px}.section-head h1,.section-head h2{font-size:clamp(25px,3vw,32px);font-weight:950;letter-spacing:-.025em}.section-head a{font-size:13px}.onair-grid{grid-template-columns:1.5fr .9fr;gap:20px}.onair-screen{border-radius:20px;aspect-ratio:16/9;min-height:240px;background:radial-gradient(circle at 50% 35%,#a99be9,#604da9 57%,#30265e)}.screen-icon{font-size:56px}.screen-live{position:absolute;top:16px;left:16px;padding:6px 10px;border-radius:5px;background:#d82f4f;color:white;font-size:10px;font-weight:950;letter-spacing:.1em}.live-info{border:0;border-radius:20px;background:#f7f5fb;padding:24px}.live-info h3{font-size:23px;line-height:1.15}.live-info p{font-size:13px}.schedule-lines{display:grid;gap:8px;margin-top:17px}.schedule-lines p{color:#5a4a85!important}.watch-link{display:inline-flex;align-items:center;gap:16px;margin-top:18px;padding:10px 15px;border-radius:30px;background:#6548b8;color:#fff;font-size:12px;font-weight:900;width:max-content}
-.project-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.project-card{min-height:220px;padding:18px;border-radius:18px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;transition:transform .18s}.project-card:hover,.news-card:hover{transform:translateY(-3px)}.project-art{height:112px;display:grid;place-items:center;font-size:64px}.project-card b{font-size:15px}.project-card small{font-size:12px;color:#554d6c}.project-lilac{background:linear-gradient(145deg,#eee4ff,#c5b1f1)}.project-yellow{background:linear-gradient(145deg,#fff1bf,#ffd67a)}.project-blue{background:linear-gradient(145deg,#dff5ff,#a9ddeb)}.project-rose{background:linear-gradient(145deg,#ffe2ec,#f5b0cb)}
-.news-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.news-card{border:1px solid #ece9f2;border-radius:17px;overflow:hidden;display:flex;flex-direction:column;background:#fff;transition:transform .18s}.news-art{height:130px;display:grid;place-items:center;font-size:54px}.news-art-one{background:linear-gradient(135deg,#ffe8a6,#f6a9c6)}.news-art-two{background:linear-gradient(135deg,#c5e9f6,#9e9ae9)}.news-art-three{background:linear-gradient(135deg,#d5f1e3,#9ed9c7)}.news-copy{padding:15px;display:grid;gap:6px}.news-copy small{font-size:10px;font-weight:950;letter-spacing:.1em;color:#795db8}.news-copy b{font-size:15px}.news-copy>span{font-size:12px;color:#77758d}
-.install-strip{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;border-radius:17px;background:#f6f4fa}.install-strip b{font-size:15px}.install-strip p{margin:4px 0 0;font-size:12px;color:#77758d}.install-strip button{border:0;border-radius:25px;padding:10px 16px;background:#6245b8;color:#fff;font-weight:900}
-@media(max-width:850px){.hero-showcase{grid-template-columns:1fr 1fr}.hero-feature{min-height:280px}.project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.news-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:650px){.home-main{padding-top:14px!important}.hero-showcase{grid-template-columns:1fr;gap:10px;margin-bottom:30px}.hero-feature{min-height:250px;border-radius:18px}.hero-side{grid-template-columns:1fr 1fr;grid-template-rows:none;gap:10px}.hero-tile{min-height:130px;padding:13px;border-radius:15px}.hero-tile>span{font-size:28px}.hero-tile b{font-size:13px}.hero-tile small{font-size:10px}.onair-grid{grid-template-columns:1fr}.onair-screen{min-height:190px}.live-info{padding:19px}.project-grid{gap:9px}.project-card{min-height:180px;padding:13px}.project-art{height:85px;font-size:48px}.project-card b{font-size:13px}.project-card small{font-size:10px}.news-grid{grid-template-columns:1fr 1fr;gap:9px}.news-art{height:95px;font-size:40px}.news-copy{padding:11px}.news-copy b{font-size:12px}.news-copy>span{font-size:10px}.section{margin-bottom:32px}.install-strip{padding:14px;align-items:flex-start;flex-direction:column}}
-@media(max-width:390px){.hero-title{font-size:32px}.news-grid{grid-template-columns:1fr}}
-</style>\n<style id="simple-channel-home">@media(min-width:651px){.nav{gap:26px}}@media(max-width:650px){.nav{overflow:visible;flex-wrap:wrap;white-space:normal;gap:12px 18px}}</style>
-<style id="cartoon-channel-redesign">
-:root{--ink:#29234f;--purple:#5940aa;--pink:#f06c9d;--line:#eeeaf6;--muted:#77718f}
-body{background:#faf9fd;color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-.rainbow{height:8px;background:linear-gradient(90deg,#ff709c 0 20%,#ffca5c 20% 40%,#74d4b8 40% 60%,#65c8ec 60% 80%,#9b82ed 80%)}
-header{position:sticky;top:0;z-index:20;background:#ffffffed;backdrop-filter:blur(12px);border-bottom:1px solid #eeeaf5}
-.head{min-height:82px}.brand{font-size:25px;letter-spacing:-.7px;color:#5238a2}.brand-mark{width:50px;height:50px;border-radius:17px;box-shadow:0 5px 14px #7056b526}
-.nav{gap:9px;font-size:13px}.nav a{padding:10px 14px;border-radius:30px;transition:.2s}.nav a:hover{background:#f2edff;color:#6245b8}
-.home-main{padding-top:25px!important}.hero-showcase{grid-template-columns:1.8fr .72fr;gap:18px;margin-bottom:42px}
-.hero-feature{min-height:355px;border-radius:26px;padding:clamp(25px,4vw,52px);background:linear-gradient(115deg,#4b35a0,#7355c7 60%,#e76b9f);box-shadow:0 14px 35px #50369c20}
-.hero-feature:before{width:390px;height:390px;border-width:48px;right:-100px;bottom:-245px}
-.hero-feature:after{width:205px;height:205px;right:12%;top:-92px;box-shadow:0 0 0 24px #ffffff12,0 0 0 48px #ffffff0a}
-.hero-title{font-size:clamp(36px,5vw,62px);max-width:560px}.hero-description{font-size:16px;line-height:1.55}
-.hero-more{padding:13px 19px;box-shadow:0 5px 15px #21134b22}.hero-side{gap:18px}.hero-tile{border-radius:22px;padding:23px;position:relative;box-shadow:0 8px 22px #3c2c6c0b;transition:transform .2s}.hero-tile:hover{transform:translateY(-3px)}.hero-tile>span{font-size:43px}.hero-tile b{font-size:18px}
-.tile-mint{background:linear-gradient(135deg,#d9f8eb,#9ce3d5)}.tile-pink{background:linear-gradient(135deg,#ffe3ec,#f4b3ce)}
-.section{margin-bottom:48px}.section-head{margin-bottom:19px}.section-head h1,.section-head h2{font-size:clamp(26px,3vw,34px);letter-spacing:-.8px}.section-sub{font-size:13px}
-.onair-grid{grid-template-columns:1.55fr .85fr;gap:18px}.onair-screen{border-radius:23px;box-shadow:0 10px 25px #32265d18;min-height:270px}.screen-live{border-radius:30px;padding:7px 12px;box-shadow:0 3px 10px #21134b33}.screen-icon{display:inline-grid;place-items:center;width:82px;height:82px;border-radius:50%;background:#ffffff25;border:2px solid #ffffff75;font-size:35px;margin-bottom:10px;backdrop-filter:blur(4px)}
-.live-info{border-radius:23px;background:#fff;box-shadow:0 7px 25px #32265d0b;border:1px solid #f0edf6}.live-pill{background:#fff0f5}.live-info h3{font-size:24px}.watch-link{padding:12px 18px;border-radius:30px;box-shadow:0 5px 12px #6548b833;transition:.2s}.watch-link:hover{transform:translateY(-2px);background:#4f35a0}
-.project-grid{gap:17px}.project-card{min-height:235px;border-radius:22px;padding:18px;box-shadow:0 7px 20px #32265d0b;transition:transform .2s,box-shadow .2s}.project-card:hover{transform:translateY(-5px);box-shadow:0 14px 28px #32265d18}.project-art{height:125px;font-size:70px;filter:drop-shadow(0 7px 5px #33245c1a)}.project-card b{font-size:16px}.project-card small{font-size:12px}
-.news-grid{gap:17px}.news-card{border:0;border-radius:21px;box-shadow:0 7px 22px #32265d0b}.news-art{height:150px;font-size:62px}.news-copy{padding:17px}.news-copy b{font-size:16px}.news-copy>span{font-size:13px}
-.install-strip{border-radius:21px;background:linear-gradient(100deg,#f0eaff,#fff0f5);padding:22px 25px}.install-strip button{cursor:pointer;box-shadow:0 5px 12px #6245b833}
-footer{background:#2c2457;padding:29px 0}
-@media(max-width:850px){.hero-showcase{grid-template-columns:1.2fr .8fr}.project-grid{gap:10px}}
-@media(max-width:650px){.head{min-height:unset;padding:12px 0}.nav a{padding:7px 10px}.home-main{padding-top:14px!important}.hero-showcase{grid-template-columns:1fr;gap:12px}.hero-feature{min-height:275px;border-radius:21px}.hero-side{gap:10px}.hero-tile{border-radius:17px;min-height:140px}.hero-title{font-size:39px}.hero-description{font-size:13px}.section{margin-bottom:35px}.onair-screen{border-radius:19px;min-height:205px}.live-info{border-radius:19px}.project-card{border-radius:17px;min-height:188px}.project-art{height:94px;font-size:52px}.news-art{height:105px}.news-card{border-radius:16px}.news-copy{padding:12px}.install-strip{border-radius:17px}}
-@media(max-width:390px){.hero-title{font-size:34px}.hero-feature{min-height:250px}.hero-more{font-size:12px}}
-</style>
-
-<link rel="stylesheet" href="channel-home.css?v=2">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="channel-home.css?v=3">
 </head>
 <body>
-<div class="rainbow"></div>
-<header><div class="wrap head">
-<a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span>МУЛЬТИК ТВ</span></a>
-<nav class="nav" aria-label="Главное меню"><a href="guide.html">Телепрограмма</a><a href="news.html">Новости</a><a href="programs.html">Проекты</a><a href="channel.html">О канале</a></nav>
-</div></header>
-<main class="wrap home-main">
-<section class="hero-showcase" aria-label="Главные проекты канала">
-<a class="hero-feature" href="programs.html"><span class="hero-kicker">МИР ОТКРЫТИЙ И ВПЕЧАТЛЕНИЙ</span><span class="hero-title">Время узнавать новое!</span><span class="hero-description">Авторские передачи, добрые истории и интересные открытия каждый день</span></a>
-<div class="hero-side"><a class="hero-tile tile-mint" href="programs.html"><span class="tile-index">01</span><b>Лаборатория открытий</b><small>Удивительные факты и наука</small></a><a class="hero-tile tile-pink" href="programs.html"><span class="tile-index">02</span><b>Мир вокруг нас</b><small>Природа, животные и путешествия</small></a></div>
-</section>
-<section class="section onair-section"><div class="section-head"><div><h1>Сейчас в эфире</h1><p class="section-sub" id="todayDate">Актуальная информация обновляется автоматически</p></div></div>
-<div class="onair-grid"><a class="onair-screen" href="live.html" aria-label="Открыть прямой эфир"><div><div class="screen-icon">▶</div><div class="screen-label" id="screenTitle">МУЛЬТИК ТВ</div><div class="screen-sub" id="screenSubtitle">Проверяем состояние трансляции…</div></div><span class="screen-live">В ЭФИРЕ</span></a>
-<div class="live-info"><span class="live-pill"><i></i><span id="liveState">ПРОВЕРКА ЭФИРА</span></span><h3 id="currentProgram">Проверяем эфир</h3><p id="liveMessage">Статус трансляции загружается автоматически.</p><div class="schedule-lines"><p id="scheduleNow"><b>Сейчас:</b> загружаем…</p><p id="scheduleNext"><b>Далее:</b> загружаем…</p></div></div></div></section>
-<section class="section projects-section"><div class="section-head"><div><h2>Проекты</h2><p class="section-sub">Передачи и рубрики нашего телеканала</p></div></div>
-<div class="project-grid"><a class="project-card project-lilac" href="programs.html"><span class="project-art" aria-hidden="true">01</span><b>Лаборатория профессора</b><small>Наука простыми словами</small></a><a class="project-card project-yellow" href="programs.html"><span class="project-art" aria-hidden="true">02</span><b>Погода с командой</b><small>Прогноз и города дня</small></a><a class="project-card project-blue" href="programs.html"><span class="project-art" aria-hidden="true">03</span><b>Лапки и хвосты</b><small>Знакомимся с животными</small></a><a class="project-card project-rose" href="programs.html"><span class="project-art" aria-hidden="true">04</span><b>Мастерская чудес</b><small>Творим и мастерим</small></a></div></section>
-<section class="section news-section"><div class="section-head"><div><h2>Новости</h2><p class="section-sub">Анонсы, события и премьеры канала</p></div></div>
-<div class="news-grid"><a class="news-card" href="news.html"><span class="news-art news-art-one" aria-hidden="true">АНОНС</span><span class="news-copy"><small>АНОНС</small><b>Новые проекты канала</b><span>Знакомьтесь с авторскими форматами и рубриками</span></span></a><a class="news-card" href="guide.html"><span class="news-art news-art-two" aria-hidden="true">ЭФИР</span><span class="news-copy"><small>ТЕЛЕПРОГРАММА</small><b>Что будет в эфире?</b><span>Откройте расписание передач на сегодня</span></span></a><a class="news-card" href="premieres.html"><span class="news-art news-art-three" aria-hidden="true">ПРЕМЬЕРА</span><span class="news-copy"><small>ПРЕМЬЕРЫ</small><b>Новые выпуски</b><span>Опубликованные видео с проверенными правами</span></span></a></div></section>
-<div id="videoGrid" hidden></div>
+<div class="topline"></div>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="МУЛЬТИК ТВ — главная">
+      <span class="brand-symbol"><span>ТВ</span></span>
+      <span class="brand-name">МУЛЬТИК <b>ТВ</b><small>ДЕТСКИЙ ТЕЛЕКАНАЛ</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Главное меню">
+      <a href="live.html">Прямой эфир</a>
+      <a href="guide.html">Телепрограмма</a>
+      <a href="programs.html">Передачи</a>
+      <a href="news.html">Новости</a>
+      <a href="channel.html">О канале</a>
+    </nav>
+  </div>
+</header>
 
+<main class="container">
+  <section class="lead-layout" aria-label="Главный анонс">
+    <a class="lead-poster" href="programs.html">
+      <div class="poster-copy">
+        <span class="eyebrow">СМОТРИМ · УЗНАЁМ · ИГРАЕМ</span>
+        <h1>Большой мир<br>интересных открытий</h1>
+        <p>Познавательные программы, добрые истории и новые впечатления каждый день.</p>
+        <span class="poster-link">Знакомьтесь с передачами <b>→</b></span>
+      </div>
+      <div class="poster-art" aria-hidden="true">
+        <span class="sun"></span><span class="planet planet-one"></span><span class="planet planet-two"></span>
+        <span class="cloud cloud-one"></span><span class="cloud cloud-two"></span>
+        <span class="star star-one">✦</span><span class="star star-two">✦</span>
+      </div>
+      <span class="poster-number">01 / 04</span>
+    </a>
+    <div class="side-promos">
+      <a class="side-promo promo-guide" href="guide.html">
+        <span class="promo-label">РАСПИСАНИЕ</span><strong>Что сегодня<br>в эфире?</strong><span class="promo-arrow">→</span>
+        <span class="promo-shape shape-clock"></span>
+      </a>
+      <a class="side-promo promo-live" href="live.html">
+        <span class="promo-label">СМОТРИТЕ ОНЛАЙН</span><strong>Прямой эфир<br>канала</strong><span class="promo-arrow">→</span>
+        <span class="promo-shape shape-play">▶</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section live-section">
+    <div class="section-heading">
+      <div><span class="section-kicker">ОНЛАЙН-ТРАНСЛЯЦИЯ</span><h2>Сейчас в эфире</h2></div>
+      <a class="text-link" href="live.html">Открыть эфир <b>→</b></a>
+    </div>
+    <div class="live-layout">
+      <a class="live-player" href="live.html" aria-label="Открыть прямой эфир">
+        <div class="player-brand">МУЛЬТИК <b>ТВ</b></div>
+        <div class="player-center"><span class="play-button">▶</span><strong id="screenTitle">МУЛЬТИК ТВ</strong><small id="screenSubtitle">Проверяем состояние трансляции…</small></div>
+        <span class="live-label"><i></i> LIVE</span>
+      </a>
+      <div class="live-details">
+        <span class="status-label"><i></i><span id="liveState">ПРОВЕРКА ЭФИРА</span></span>
+        <h3 id="currentProgram">Проверяем эфир</h3>
+        <p id="liveMessage">Статус трансляции загружается автоматически.</p>
+        <div class="now-next">
+          <div><small>СЕЙЧАС</small><p id="scheduleNow">Загружаем программу…</p></div>
+          <div><small>ДАЛЕЕ</small><p id="scheduleNext">Загружаем программу…</p></div>
+        </div>
+        <p class="date-line" id="todayDate">Программа передач</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <div><span class="section-kicker">НАШ ТЕЛЕКАНАЛ</span><h2>Выбирайте, что посмотреть</h2></div>
+      <a class="text-link" href="programs.html">Все передачи <b>→</b></a>
+    </div>
+    <div class="program-grid">
+      <a class="program-card program-science" href="programs.html">
+        <span class="program-image"><span class="illustration microscope">✦</span><span class="age-mark">6+</span></span>
+        <span class="program-info"><small>ПОЗНАВАТЕЛЬНАЯ ПРОГРАММА</small><strong>Лаборатория профессора</strong><span>Наука простыми словами</span></span>
+      </a>
+      <a class="program-card program-weather" href="programs.html">
+        <span class="program-image"><span class="illustration weather-sun">☀</span><span class="age-mark">0+</span></span>
+        <span class="program-info"><small>ИНФОРМАЦИОННАЯ ПРОГРАММА</small><strong>Погода с командой</strong><span>Прогноз и города дня</span></span>
+      </a>
+      <a class="program-card program-nature" href="programs.html">
+        <span class="program-image"><span class="illustration nature-leaf">❋</span><span class="age-mark">0+</span></span>
+        <span class="program-info"><small>МИР ПРИРОДЫ</small><strong>Лапки и хвосты</strong><span>Знакомимся с животными</span></span>
+      </a>
+      <a class="program-card program-craft" href="programs.html">
+        <span class="program-image"><span class="illustration craft-star">✂</span><span class="age-mark">6+</span></span>
+        <span class="program-info"><small>ТВОРЧЕСКАЯ МАСТЕРСКАЯ</small><strong>Мастерская чудес</strong><span>Творим и мастерим</span></span>
+      </a>
+    </div>
+  </section>
+
+  <section class="schedule-banner">
+    <div><span class="section-kicker">НЕ ПРОПУСТИТЕ ИНТЕРЕСНОЕ</span><h2>Телепрограмма канала</h2><p>Узнайте, какие передачи идут сейчас и что будет дальше.</p></div>
+    <a href="guide.html">Смотреть расписание <b>→</b></a>
+    <span class="schedule-decoration" aria-hidden="true">◷</span>
+  </section>
+
+  <section class="section news-section">
+    <div class="section-heading"><div><span class="section-kicker">НОВОСТИ КАНАЛА</span><h2>Что нового?</h2></div><a class="text-link" href="news.html">Все новости <b>→</b></a></div>
+    <div class="news-grid">
+      <a class="news-card" href="news.html"><span class="news-picture news-one"><b>АНОНС</b><i>✦</i></span><span class="news-text"><small>ПРОЕКТЫ</small><strong>Знакомьтесь с передачами канала</strong><span>Авторские форматы и новые рубрики.</span></span></a>
+      <a class="news-card" href="guide.html"><span class="news-picture news-two"><b>ТЕЛЕПРОГРАММА</b><i>◷</i></span><span class="news-text"><small>РАСПИСАНИЕ</small><strong>Планируйте просмотр</strong><span>Посмотрите программу передач.</span></span></a>
+      <a class="news-card" href="premieres.html"><span class="news-picture news-three"><b>ПРЕМЬЕРА</b><i>★</i></span><span class="news-text"><small>НОВЫЕ ВЫПУСКИ</small><strong>Новые выпуски в эфире</strong><span>Следите за обновлениями канала.</span></span></a>
+    </div>
+  </section>
+  <div id="videoGrid" hidden></div>
 </main>
-<footer><div class="wrap foot"><span>© МУЛЬТИК ТВ · Детский телеканал</span><span><a href="rights-and-content.html">Права на материалы</a></span></div></footer>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a class="footer-brand" href="index.html">МУЛЬТИК ТВ</a>
+    <span>Детский интернет-телеканал</span>
+    <a href="rights-and-content.html">Права на материалы</a>
+  </div>
+</footer>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -203,5 +244,6 @@ footer{background:#2c2457;padding:29px 0}
   window.addEventListener("appinstalled",()=>{button.hidden=true;hint.textContent="Приложение установлено.";});
 })();
 </script>
+
 </body>
 </html>
