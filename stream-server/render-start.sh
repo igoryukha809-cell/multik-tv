@@ -1292,7 +1292,8 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 || ${#PROGRAM_ITEMS
     for ffmpeg_log in /usr/local/srs/ffmpeg-*.log; do
       [[ -f "$ffmpeg_log" ]] || continue
       tail -n 80 "$ffmpeg_log" || true
-    done    write_health "recovering" "Watchdog detected publisher or HLS failure; automatic restart scheduled"
+    done
+    write_health "recovering" "Watchdog detected publisher or HLS failure; automatic restart scheduled"
     echo "WATCHDOG: publisher stopped (code $result); retrying in ${restart_delay}s."
     sleep "$restart_delay"
     if (( restart_delay < 30 )); then
