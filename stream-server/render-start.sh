@@ -908,7 +908,7 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 || ${#PROGRAM_ITEMS
     scheduled_weather_date=""
     result=0
     ffmpeg -hide_banner -nostdin -loglevel info -report -re -stream_loop -1 -i "$COMBINED_FILE" -loop 1 -framerate 20 -i /usr/local/srs/brand.png \
-      -filter_complex "[0:v]scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=25,drawtext=fontfile=${WEATHER_FONT}:text='ПРЯМОЙ ЭФИР':fontcolor=white:fontsize=17:box=1:boxcolor=0x14264dcc@0.8:boxborderw=8:x=24:y=24[base];[1:v]scale=112:112,format=rgba,colorchannelmixer=aa=0.88[logo];[base][logo]overlay=x=W-w-24:y=24:shortest=1,drawtext=fontfile=${WEATHER_FONT}:text='МУЛЬТИК ТВ':fontcolor=white@0.96:fontsize=1:x=0:y=0:alpha=0[v]" \
+      -filter_complex "[0:v]scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=25,drawtext=fontfile=${WEATHER_FONT}:text='ПРЯМОЙ ЭФИР':fontcolor=white:fontsize=17:box=1:boxcolor=0x14264dcc@0.8:boxborderw=8:x=24:y=24[base];[1:v]scale=112:112,format=rgba,colorchannelmixer=aa=0.88[logo];[base][logo]overlay=x=W-w-24:y=24:shortest=1[v]" \
       -map "[v]" -map 0:a:0? \
       -c:v libx264 -preset ultrafast -tune zerolatency -threads 1 -pix_fmt yuv420p -r 20 -g 40 \
       -b:v 450k -maxrate 450k -bufsize 900k \
