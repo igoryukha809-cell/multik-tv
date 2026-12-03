@@ -1,0 +1,63 @@
+/* Premium broadcast player — 2026 */
+#live-broadcast{background:transparent!important;border:0!important;padding:0!important}
+#live-broadcast>h2{font-size:clamp(20px,3vw,30px);font-weight:850;letter-spacing:-.04em;margin:0 0 16px;color:#f8f8ff}
+#live-broadcast .screen{padding:0!important;border:1px solid #ffffff20!important;border-radius:22px!important;background:#05070d!important;overflow:hidden;box-shadow:0 28px 90px #0009,0 0 0 1px #ffffff08}
+#live-broadcast .live-player{position:relative!important;width:100%!important;aspect-ratio:16/9!important;padding:0!important;min-height:0!important;background:radial-gradient(ellipse at 50% 40%,#20263a 0,#080b14 65%,#030409 100%)!important;overflow:hidden;isolation:isolate}
+#liveHlsPlayer{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important;background:#030409!important;z-index:2!important}
+#broadcastOverlay{z-index:4!important}
+#broadcastOverlay .channel-bug{top:22px!important;right:24px!important}
+#broadcastInfo{z-index:4!important;bottom:72px!important}
+#holidayBumper,#airPromo{z-index:6!important}
+.premium-player-vignette{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(180deg,#05070c88 0,transparent 23%,transparent 65%,#05070ccc 100%)}
+.premium-player-top{position:absolute;z-index:7;left:22px;top:20px;display:flex;align-items:center;gap:10px;pointer-events:none}
+.premium-player-state{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #ffffff25;border-radius:999px;background:#080b14b8;backdrop-filter:blur(14px);color:#fff;font-size:10px;font-weight:900;letter-spacing:.13em;text-transform:uppercase}
+.premium-player-state i{width:7px;height:7px;border-radius:50%;background:#e5ad4f;box-shadow:0 0 12px currentColor}
+.premium-player-state.is-playing i{background:#ff4d65;color:#ff4d65;animation:premiumPulse 1.6s infinite}
+.premium-player-state.is-error i{background:#ffbd55;color:#ffbd55}
+.premium-player-controls{position:absolute;z-index:8;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:18px 20px 17px;background:linear-gradient(180deg,transparent,#05070ded 48%);color:#fff;opacity:1;transition:opacity .25s ease,transform .25s ease}
+.premium-player-controls button,.premium-player-controls select{font:inherit;color:#fff}
+.premium-player-controls button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid #ffffff26;border-radius:50%;background:#ffffff12;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.premium-player-controls button:hover{background:#ffffff28;border-color:#ffffff70;transform:translateY(-1px)}
+.premium-player-controls button:focus-visible,.premium-player-controls select:focus-visible,.premium-player-controls input:focus-visible{outline:2px solid #f4c96b;outline-offset:3px}
+.premium-player-controls svg{width:17px;height:17px;fill:currentColor}
+.premium-player-controls .pp-main{width:46px;height:46px;background:#f4c96b;color:#15151b;border:0;box-shadow:0 5px 22px #f4c96b35}
+.premium-player-controls .pp-main:hover{background:#ffda83}
+.pp-volume{display:flex;align-items:center;gap:8px}
+.pp-volume input{width:76px;accent-color:#f4c96b;cursor:pointer}
+.pp-spacer{flex:1}
+.pp-quality{height:34px;padding:0 10px;border:1px solid #ffffff28;border-radius:9px;background:#111522;color:#fff;font-size:11px;cursor:pointer}
+.pp-fullscreen{flex:none}
+.premium-player-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:linear-gradient(100deg,#11182b,#15162a 60%,#24162d);color:#fff}
+.premium-player-foot .pp-program{min-width:0;display:flex;align-items:center;gap:12px}
+.pp-program-mark{display:grid;place-items:center;width:38px;height:38px;flex:none;border:1px solid #ffffff22;border-radius:12px;background:linear-gradient(145deg,#f5ca72,#d9866c);color:#1d1830;font-size:17px}
+.pp-program-copy{min-width:0}
+.pp-program-copy small{display:block;color:#aab4ce;font-size:9px;font-weight:850;letter-spacing:.15em;text-transform:uppercase}
+.pp-program-copy strong{display:block;margin-top:3px;overflow:hidden;color:#fff;font-size:14px;text-overflow:ellipsis;white-space:nowrap}
+.pp-foot-meta{flex:none;color:#b9c3d9;font-size:10px;font-weight:750;letter-spacing:.08em}
+#liveStreamStatus{margin:12px 2px 0!important;padding:0!important;background:transparent!important;color:#aeb9d1!important;font-size:12px!important}
+#live-broadcast .premium-error{position:absolute;z-index:5;inset:0;display:none;place-items:center;padding:24px;text-align:center;background:radial-gradient(ellipse at center,#1d2438,#070910 72%)}
+#live-broadcast .premium-error.show{display:grid}
+.premium-error-card{max-width:440px}
+.premium-error-card .error-icon{font-size:34px}
+.premium-error-card strong{display:block;margin:10px 0 6px;font-size:clamp(18px,3vw,25px)}
+.premium-error-card p{margin:0;color:#aeb9d1;font-size:13px}
+.premium-error-card button{margin-top:16px;padding:10px 16px;border:0;border-radius:99px;background:#f4c96b;color:#17151a;font-weight:850;cursor:pointer}
+@keyframes premiumPulse{50%{opacity:.45;box-shadow:0 0 2px currentColor}}
+@media(max-width:600px){
+ #live-broadcast .screen{border-radius:15px!important}
+ .premium-player-top{left:10px;top:10px}
+ .premium-player-state{padding:6px 9px;font-size:8px}
+ #broadcastOverlay .channel-bug{top:10px!important;right:10px!important;width:100px!important;height:27px!important}
+ #broadcastInfo{bottom:62px!important;left:2%!important;right:2%!important}
+ .premium-player-controls{gap:7px;padding:12px 10px 11px}
+ .premium-player-controls button{width:34px;height:34px}
+ .premium-player-controls .pp-main{width:39px;height:39px}
+ .pp-volume input{width:48px}
+ .pp-quality{max-width:74px;padding:0 5px;font-size:9px}
+ .premium-player-foot{padding:10px 11px}
+ .pp-program-mark{width:32px;height:32px}
+ .pp-program-copy strong{font-size:11px}
+ .pp-program-copy small{font-size:8px}
+ .pp-foot-meta{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){.premium-player-controls,.premium-player-controls button{transition:none!important}.premium-player-state.is-playing i{animation:none!important}}
