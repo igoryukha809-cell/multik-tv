@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="description" content="МУЛЬТИК ТВ — прямой эфир, телепрограмма, новые видео, мультфильмы и игры.">
 <title>МУЛЬТИК ТВ — детский телеканал</title>
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 :root{--ink:#302d52;--muted:#77758d;--purple:#6245b8;--pink:#ed6099;--line:#eae8f1;--bg:#fff}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#fff;color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif}a{color:inherit;text-decoration:none}
@@ -49,7 +49,7 @@ footer{background:#29234f;color:#e5e0f7;padding:24px 0;font-size:12px}.foot{disp
 <a class="show-card" href="guide.html"><div class="show-art">📺</div><div class="card-body"><h3>Телепрограмма</h3><p>Расписание передач</p></div></a>
 <a class="show-card" href="live.html"><div class="show-art">🌈</div><div class="card-body"><h3>Прямой эфир</h3><p>Смотреть телеканал онлайн</p></div></a>
 </div></section>
-</main>
+<section class="section" id="mobile-app"><div class="section-head"><div><h2>Канал на телефоне</h2><p class="section-sub">Добавь сайт на главный экран — он будет открываться в отдельном окне, как приложение.</p></div><button id="installApp" type="button" hidden style="border:0;border-radius:12px;padding:11px 15px;background:#6245b8;color:#fff;font-weight:900">Установить</button></div><p class="section-sub" id="installHint">На Android открой меню браузера и выбери «Установить приложение» или «Добавить на главный экран», если такая команда доступна.</p></section></main>
 <footer><div class="wrap foot"><span>© МУЛЬТИК ТВ · Детский телеканал</span><span><a href="rights-and-content.html">Права на материалы</a></span></div></footer>
 <script>
 (() => {
@@ -130,6 +130,15 @@ footer{background:#29234f;color:#e5e0f7;padding:24px 0;font-size:12px}.foot{disp
       }
     }
   }).observe(document.documentElement, {childList:true,subtree:true});
+})();
+</script>
+<script>
+(() => {
+  if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+  let promptEvent=null; const button=document.getElementById("installApp"),hint=document.getElementById("installHint");
+  window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();promptEvent=event;button.hidden=false;});
+  button?.addEventListener("click",async()=>{if(!promptEvent)return;promptEvent.prompt();await promptEvent.userChoice;promptEvent=null;button.hidden=true;hint.textContent="Если установка завершилась, значок канала появится на главном экране.";});
+  window.addEventListener("appinstalled",()=>{button.hidden=true;hint.textContent="Приложение установлено.";});
 })();
 </script>
 </body>
