@@ -252,7 +252,8 @@ setInterval(()=>{
  if(hasPlayed&&!player.paused&&!player.ended&&Date.now()-lastProgressAt>30000)showMaintenance('Новые видеоданные не поступали 30 секунд.');
 },10000);
 connectStream();
-;</script></body></html>
+})();
+</script></body></html>
 <style>
 /* Единый логотип — единственный анимированный объект заставки */
 .maintenance:before,.maintenance:after{display:none!important}
