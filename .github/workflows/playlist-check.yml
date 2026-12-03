@@ -145,5 +145,14 @@ jobs:
           git add broadcast/status.json
           if ! git diff --cached --quiet; then
             git commit -m "Update broadcast readiness status"
-            git push
+            for attempt in 1 2 3; do
+              git pull --rebase origin main
+              if git push; then
+                exit 0
+              fi
+              echo "Status push raced with another commit; retry $attempt/3."
+              sleep $((attempt * 2))
+            done
+            echo "Could not publish broadcast status after three safe retries."
+            exit 1
           fi
