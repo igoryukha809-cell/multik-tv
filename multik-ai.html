@@ -44,4 +44,22 @@ $('clear').onclick=()=>{chat.innerHTML='';add('Чат очищен. Чем за�
 $('autoConfig').onclick=()=>{$('autoStatus').textContent='Конфигурация подготовлена ниже. Это шаблон, не развёрнутый сервер.';$('generate').click();$('result').scrollIntoView({behavior:'smooth',block:'center'})};
 $('generate').onclick=()=>{const cfg={services:{srs:{image:'ossrs/srs:5',container_name:'multiktv-srs',restart:'unless-stopped',ports:['1935:1935','1985:1985','8088:8088'],volumes:['srs-data:/usr/local/srs/objs'],command:'./objs/srs -c conf/docker.conf'},api:{build:{context:'./cloud-server'},container_name:'multiktv-api',restart:'unless-stopped',environment:['PORT=8080','HLS_DIR=/hls','DATA_DIR=/data','API_WRITE_TOKEN=SET_A_LONG_RANDOM_SECRET_ON_SERVER'],volumes:['srs-data:/hls:ro','media-data:/media','director-data:/data'],ports:['127.0.0.1:8080:8080'],depends_on:['srs']}},volumes:{'srs-data':{},'media-data':{},'director-data':{}}};$('config').value='# Region preference: '+$('region').value+'\n# Suggested media storage: '+$('storage').value+' GB\n# Review ports, SRS config, persistent paths and secrets before deployment.\n'+JSON.stringify(cfg,null,2);$('result').classList.remove('hidden')};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('config').value);$('copy').textContent='Скопировано'}catch{$('config').select();document.execCommand('copy');$('copy').textContent='Скопировано'}};
-</script>\n<script>\n(async()=>{const el=document.getElementById('aiLiveStatus');if(!el)return;try{const r=await fetch('./broadcast/status.json?ts='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const s=await r.json();el.textContent='Состояние: '+(s.state||'неизвестно')+'\\nПоток подтверждён: '+(s.streaming===true?'да':'нет')+'\\nПроверено: '+(s.checkedAt||'нет данных')+'\\n'+(s.message||'');}catch(e){el.textContent='Не удалось получить публичный статус: '+e.message;}})();\n</script>\n</body></html>
+
+async function loadAiReport(){
+ const el=$('aiReport');if(!el)return;el.textContent='Загружаю…';
+ try{
+  const r=await fetch('./broadcast/ai-status.json?ts='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw Error('Отчёт ещё не опубликован');
+  const d=await r.json();const lines=['Статус: '+(d.status||'неизвестно'),'Проверено: '+(d.checkedAt||'нет данных'),d.summary||''];
+  if(d.analysis){
+   for(const [k,label] of [['visual_findings','Изображение'],['audio_findings','Звук'],['possible_issues','Возможные проблемы'],['recommendations','Рекомендации']]){
+    const a=d.analysis[k];if(Array.isArray(a)&&a.length)lines.push(label+':\n• '+a.join('\n• '));
+   }
+  }else if(Array.isArray(d.recommendations)&&d.recommendations.length)lines.push('Следующие шаги:\n• '+d.recommendations.join('\n• '));
+  if(d.error)lines.push('Ошибка: '+d.error);lines.push('Уверенность: '+(d.confidence||'не указана'));el.textContent=lines.join('\n\n');
+ }catch(e){el.textContent=e.message+'. Запусти workflow AI broadcast audio-video diagnostics в GitHub Actions.';}
+}
+$('refreshAi')?.addEventListener('click',loadAiReport);loadAiReport();
+</script>
+<script>
+(async()=>{const el=document.getElementById('aiLiveStatus');if(!el)return;try{const r=await fetch('./broadcast/status.json?ts='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const s=await r.json();el.textContent='Состояние: '+(s.state||'неизвестно')+'\\nПоток подтверждён: '+(s.streaming===true?'да':'нет')+'\\nПроверено: '+(s.checkedAt||'нет данных')+'\\n'+(s.message||'');}catch(e){el.textContent='Не удалось получить публичный статус: '+e.message;}})();\n</script>\n</body></html>
