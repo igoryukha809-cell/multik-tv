@@ -909,30 +909,52 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 || ${#PROGRAM_ITEMS
           break
         fi
         if curl -fsS --connect-timeout 2 --max-time 4 "$manifest_url" -o "$manifest_file"; then
-          startup_segment="$(awk '!/^#/ && NF {last=$0} END {print last}' "$manifest_file")"
-          startup_segment="$(printf '%s' "$startup_segment" | tr -d '\r' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
-          startup_segment="${startup_segment%%#*}"
-          if [[ -z "${startup_segment%%\?*}" ]]; then
-            startup_segment="$(find "$HEALTH_DIR/live" -maxdepth 1 -type f -name 'multiktv-*.ts' -printf '%T@ %f\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2-)"
-          fi
-          if [[ -n "$startup_segment" ]]; then
+          startup_progress_confirmed=0
+          # Only probe actual TS media entries. Never count the manifest itself as a segment.
+          while IFS= read -r startup_segment; do
+            startup_segment="$(printf '%s' "$startup_segment" | tr -d '\r' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+            startup_segment="${startup_segment%%#*}"
             startup_segment_path="${startup_segment%%\?*}"
+            [[ -n "$startup_segment_path" && "$startup_segment_path" == *.ts ]] || continue
             case "$startup_segment" in
               http://*|https://*) startup_segment_url="$startup_segment" ;;
               /*) startup_segment_url="http://127.0.0.1:${HTTP_PORT}$startup_segment" ;;
               live/*) startup_segment_url="http://127.0.0.1:${HTTP_PORT}/$startup_segment" ;;
               *) startup_segment_url="http://127.0.0.1:${HTTP_PORT}/live/${startup_segment#./}" ;;
             esac
-            startup_segment_bytes="$(curl -fsS --connect-timeout 2 --max-time 4 "$startup_segment_url" -o /dev/null -w '%{size_download}' 2>/dev/null || echo 0)"
-            if [[ "$startup_segment_bytes" =~ ^[0-9]+$ ]] && (( startup_segment_bytes >= 188 )) && [[ "$startup_segment_path" != "$startup_last_segment" ]]; then
-              startup_last_segment="$startup_segment_path"
-              startup_last_change=$SECONDS
-              startup_advancing_segments=$((startup_advancing_segments + 1))
-              echo "WATCHDOG: startup countdown confirmed HLS segment $startup_advancing_segments: $startup_segment_path ($startup_segment_bytes bytes)."
-              if (( startup_advancing_segments >= 2 )); then
-                write_health "live" "HLS segments are advancing during the first-launch countdown"
-                echo "LIVE: HLS output confirmed while the countdown is on air."
+            startup_probe="$(curl -sS --connect-timeout 2 --max-time 4 -o /dev/null -w '%{http_code} %{size_download}' "$startup_segment_url" 2>&1 || true)"
+            startup_http="${startup_probe%% *}"
+            startup_bytes="${startup_probe#* }"
+            echo "WATCHDOG: startup TS probe path=$startup_segment_path result=$startup_probe"
+            if [[ "$startup_http" == "200" && "$startup_bytes" =~ ^[0-9]+$ ]] && (( startup_bytes >= 188 )); then
+              startup_progress_confirmed=1
+              break
+            fi
+          done < <(awk '!/^#/ && NF {a[++n]=$0} END {for(i=n;i>0;i--) print a[i]}' "$manifest_file" | head -n 5)
+          # Playlist entries may lag behind finalized local TS files; probe recent files too.
+          if (( startup_progress_confirmed == 0 )); then
+            while IFS= read -r startup_segment_file; do
+              [[ -n "$startup_segment_file" ]] || continue
+              startup_segment_path="/live/$startup_segment_file"
+              startup_probe="$(curl -sS --connect-timeout 2 --max-time 4 -o /dev/null -w '%{http_code} %{size_download}' "http://127.0.0.1:${HTTP_PORT}$startup_segment_path" 2>&1 || true)"
+              startup_http="${startup_probe%% *}"
+              startup_bytes="${startup_probe#* }"
+              echo "WATCHDOG: startup filesystem probe file=$startup_segment_file result=$startup_probe"
+              if [[ "$startup_http" == "200" && "$startup_bytes" =~ ^[0-9]+$ ]] && (( startup_bytes >= 188 )); then
+                startup_segment_path="$startup_segment_path"
+                startup_progress_confirmed=1
+                break
               fi
+            done < <(find "$HEALTH_DIR/live" -maxdepth 1 -type f -name 'multiktv-*.ts' -printf '%T@ %f\\n' 2>/dev/null | sort -nr | head -n 5 | cut -d' ' -f2-)
+          fi
+          if (( startup_progress_confirmed )) && [[ "$startup_segment_path" != "$startup_last_segment" ]]; then
+            startup_last_segment="$startup_segment_path"
+            startup_last_change=$SECONDS
+            startup_advancing_segments=$((startup_advancing_segments + 1))
+            echo "WATCHDOG: startup countdown confirmed finalized TS segment $startup_advancing_segments: $startup_segment_path ($startup_bytes bytes)."
+            if (( startup_advancing_segments >= 2 )); then
+              write_health "live" "Finalized HLS TS segments are advancing during the first-launch countdown"
+              echo "LIVE: finalized HLS TS output confirmed while the countdown is on air."
             fi
           fi
         fi
