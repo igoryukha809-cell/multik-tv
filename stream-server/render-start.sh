@@ -115,6 +115,26 @@ make_channel_opening() {
   ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 "$output" >/dev/null
 }
 
+programme_title_for() {
+  local programme="$1" filename slug
+  filename="${programme##*/}"
+  slug="${filename%.*}"
+  slug="${slug#00-dialogue-}"
+  case "$slug" in
+    cosmos) printf '%s' 'КОСМОС РЯДОМ' ;;
+    nature) printf '%s' 'УДИВИТЕЛЬНАЯ ПРИРОДА' ;;
+    ocean) printf '%s' 'МИР ОКЕАНОВ' ;;
+    water) printf '%s' 'ПУТЕШЕСТВИЕ КАПЛИ' ;;
+    insects) printf '%s' 'МИР НАСЕКОМЫХ' ;;
+    inventions) printf '%s' 'ИЗОБРЕТЕНИЯ ВОКРУГ НАС' ;;
+    quiz) printf '%s' 'ВОПРОС ДНЯ' ;;
+    history) printf '%s' 'ИСТОРИИ ИЗОБРЕТЕНИЙ' ;;
+    elephants-dream) printf '%s' 'СЛОНОВЬЯ МЕЧТА' ;;
+    sintel) printf '%s' 'СИНТЕЛЬ' ;;
+    *) printf '%s' "$slug" | tr '_-' '  ' ;;
+  esac
+}
+
 programme_rating_for() {
   local programme="$1" rating_file rating=""
   rating_file="${programme}.rating"
@@ -684,11 +704,7 @@ schedule_first=1
 schedule_index=0
 for schedule_programme in "${PROGRAM_ITEMS[@]}"; do
   schedule_index=$((schedule_index + 1))
-  schedule_title="${schedule_programme##*/}"
-  schedule_title="${schedule_title%.*}"
-  schedule_title="${schedule_title//_/ }"
-  schedule_title="${schedule_title//-/ }"
-  schedule_title="${schedule_title#00-dialogue-}"
+  schedule_title="$(programme_title_for "$schedule_programme")"
   schedule_rating="$(programme_rating_for "$schedule_programme")"
   schedule_duration="$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$schedule_programme" 2>/dev/null || printf '0')"
   schedule_duration_int="$(awk -v d="$schedule_duration" 'BEGIN { if (d !~ /^[0-9]+([.][0-9]+)?$/) d=0; printf "%d", d+0.999 }')"
@@ -768,11 +784,7 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 || ${#PROGRAM_ITEMS
     for offset in 0 1 2 3; do
       upcoming_index=$(( (item_index - 1 + offset) % total_programmes ))
       upcoming_path="${PROGRAM_ITEMS[$upcoming_index]}"
-      display_name="${upcoming_path##*/}"
-      display_name="${display_name%.*}"
-      display_name="${display_name//_/ }"
-      display_name="${display_name//-/ }"
-      display_name="${display_name#00-dialogue-}"
+      display_name="$(programme_title_for "$upcoming_path")"
       printf '%s. ' "$((offset + 1))" >> "$schedule_file"
       printf '%s\n' "$display_name" | fold -s -w 48 >> "$schedule_file"
     done
