@@ -156,3 +156,19 @@ main{padding:30px 0 64px}
 }
 @media(max-width:390px){.lead-poster{min-height:270px}.lead-poster h1{font-size:36px}.side-promo{min-height:130px}.side-promo strong{font-size:15px}.news-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* Partner showcase — empty slots are clearly marked until agreements are signed */
+.partners-section{margin-top:0}
+.partners-intro{max-width:680px;margin:-7px 0 22px;color:var(--premium-muted,#68728a);font-size:13px}
+.partners-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.partner-slot{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:235px;padding:24px;border:1px solid #34435e;border-radius:20px;background:linear-gradient(145deg,#111a2d,#17243b);box-shadow:0 16px 38px #0003;overflow:hidden}
+.partner-slot:after{content:"";position:absolute;width:170px;height:170px;right:-80px;bottom:-105px;border:1px solid #e7c77a25;border-radius:50%;box-shadow:0 0 0 18px #e7c77a0b,0 0 0 38px #e7c77a08}
+.partner-slot-featured{background:linear-gradient(135deg,#1d2b49,#273957 62%,#44394b);border-color:#8b7548}
+.partner-slot-mark{display:grid;place-items:center;width:42px;height:42px;margin-bottom:20px;border:1px solid #e7c77a55;border-radius:13px;background:#e7c77a14;color:#e7c77a;font-size:23px}
+.partner-slot-label{color:#e7c77a;font-size:9px;font-weight:950;letter-spacing:1.5px}
+.partner-slot strong{max-width:290px;margin:9px 0 7px;color:#f3f6ff;font-size:17px;line-height:1.2}
+.partner-slot>span:not(.partner-slot-mark):not(.partner-slot-label){max-width:290px;color:#aab6cd;font-size:12px;line-height:1.55}
+.partner-slot a{position:relative;z-index:1;margin-top:auto;padding-top:20px;color:#e7c77a;font-size:11px;font-weight:900}
+.partners-disclaimer{margin:15px 0 0;color:#8492ac;font-size:10px;line-height:1.5}
+@media(max-width:760px){.partners-grid{grid-template-columns:1fr}.partner-slot{min-height:195px;padding:20px}.partner-slot-mark{margin-bottom:14px}}
