@@ -178,20 +178,61 @@ footer{font-size:13px;color:#9eacd3}
     <script>
     (() => {
       const video = document.getElementById('liveHlsPlayer');
-      const status = document.getElementById('liveStreamStatus');
       const source = 'https://multik-tv-test-stream-yltl.onrender.com/live/multiktv.m3u8';
-      const fail = (message) => { if (status) status.textContent = message; };
+      // Resolve the status node when an event fires: this script appears before
+      // the status paragraph in the document.
+      const fail = (message) => {
+        const status = document.getElementById('liveStreamStatus');
+        if (status) status.textContent = message;
+      };
       video.addEventListener('playing', () => fail('Трансляция подключена. Для звука нажми значок динамика в плеере.'));
-      video.addEventListener('error', () => fail('Поток пока не удалось воспроизвести. Сервер может быть временно недоступен.'));
+      video.addEventListener('waiting', () => fail('Получаем следующие фрагменты эфира…'));
+      video.addEventListener('error', () => fail('Поток пока не удалось воспроизвести. Проверяем соединение…'));
       if (window.Hls && Hls.isSupported()) {
-        const hls = new Hls({ enableWorker: true, lowLatencyMode: false, liveSyncDurationCount: 3 });
+        const hls = new Hls({
+          enableWorker: true,
+          lowLatencyMode: false,
+          liveSyncDurationCount: 3,
+          manifestLoadingMaxRetry: 6,
+          levelLoadingMaxRetry: 6,
+          fragLoadingMaxRetry: 8,
+          manifestLoadingRetryDelay: 1000,
+          levelLoadingRetryDelay: 1000,
+          fragLoadingRetryDelay: 1000
+        });
+        let mediaRecoveryAttempted = false;
         hls.loadSource(source);
         hls.attachMedia(video);
-        hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {
-          fail('Поток найден. Нажми ▶ для начала просмотра.');
-        }));
+        hls.on(Hls.Events.MANIFEST_LOADING, () => fail('Подключаемся к эфирному серверу…'));
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          fail('Эфир найден. Запускаем воспроизведение…');
+          video.play().catch(() => fail('Поток найден. Нажми ▶ для начала просмотра.'));
+        });
+        hls.on(Hls.Events.FRAG_LOADED, () => {
+          if (video.paused) fail('Фрагменты эфира получены. Нажми ▶ для просмотра.');
+        });
         hls.on(Hls.Events.ERROR, (_, data) => {
-          if (data.fatal) fail('Не удалось загрузить эфирный поток. Повторяем подключение…');
+          if (!data.fatal) return;
+          if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+            fail('Связь с эфиром прервалась. Повторно подключаемся…');
+            hls.startLoad();
+          } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR && !mediaRecoveryAttempted) {
+            mediaRecoveryAttempted = true;
+            fail('Восстанавливаем видеоплеер…');
+            hls.recoverMediaError();
+          } else {
+            fail('Не удалось восстановить эфир. Повторяем подключение…');
+            hls.destroy();
+            window.setTimeout(() => {
+              const retry = new Hls({ enableWorker: true, lowLatencyMode: false, liveSyncDurationCount: 3 });
+              retry.loadSource(source);
+              retry.attachMedia(video);
+              retry.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+              retry.on(Hls.Events.ERROR, (_, retryError) => {
+                if (retryError.fatal) fail('Сервер пока не отвечает. Плеер попробует подключиться снова при обновлении страницы.');
+              });
+            }, 2000);
+          }
         });
       } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
         video.src = source;

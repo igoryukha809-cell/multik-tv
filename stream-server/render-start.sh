@@ -1022,7 +1022,7 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 || ${#PROGRAM_ITEMS
           segment="$(awk '!/^#/ && NF {last=$0} END {print last}' "$manifest_file")"
           segment="$(printf '%s' "$segment" | tr -d '\r' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
           segment="${segment%%#*}"
-          segment_path="${segment%%\\?*}"
+          segment_path="${segment%%\?*}"
           if [[ -z "$segment_path" ]]; then
             # The HLS manifest may lag the segment writer; inspect finalized local TS files.
             segment="$(find "$HEALTH_DIR/live" -maxdepth 1 -type f -name 'multiktv-*.ts' -printf '%T@ %f\n' 2>/dev/null | sort -nr | head -n 1 | cut -d' ' -f2-)"
