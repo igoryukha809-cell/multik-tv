@@ -1,87 +1,216 @@
 {
   "channel": "МУЛЬТИК ТВ",
   "timezone": "Europe/Moscow",
-  "note": "Плановая сетка; не подтверждает фактическую трансляцию",
+  "note": "Предварительная редакционная сетка. Пункты со статусом planned — планы, а не подтверждение готового выпуска или фактического показа. Реальный эфир подтверждается отдельно видеосервером.",
   "items": [
     {
       "time": "05:00",
       "title": "Ранние истории",
-      "description": "Утренний мультблок"
+      "description": "Спокойные авторские истории и короткая анимация",
+      "type": "animation",
+      "status": "planned",
+      "ageRating": "pending"
+    },
+    {
+      "time": "06:00",
+      "title": "Рассветные открытия",
+      "description": "Короткая познавательная программа",
+      "type": "education",
+      "status": "planned",
+      "ageRating": "pending"
     },
     {
       "time": "07:00",
       "title": "Доброе утро, друзья!",
-      "description": "Утреннее шоу"
+      "description": "Утреннее шоу, календарь дня и новости канала",
+      "type": "original",
+      "status": "planned",
+      "ageRating": "pending"
     },
     {
       "time": "07:30",
       "title": "Погода с командой",
-      "description": "Прогноз по городам"
+      "description": "Прогноз по выбранным городам на основе актуальных источников",
+      "type": "weather",
+      "status": "planned",
+      "ageRating": "pending"
     },
     {
-      "time": "07:35",
+      "time": "08:00",
       "title": "Мульт-утро",
-      "description": "Анимационная программа"
+      "description": "Анимационная подборка с проверенными правами",
+      "type": "licensed",
+      "status": "planned",
+      "ageRating": "pending"
+    },
+    {
+      "time": "09:00",
+      "title": "Мастерская чудес",
+      "description": "Творчество и безопасные поделки",
+      "type": "original",
+      "status": "planned",
+      "ageRating": "pending"
     },
     {
       "time": "10:00",
       "title": "Съедобное или несъедобное",
-      "description": "Познавательная викторина"
+      "description": "Познавательная викторина о продуктах",
+      "type": "original",
+      "status": "planned",
+      "ageRating": "pending"
     },
     {
-      "time": "10:20",
+      "time": "10:30",
       "title": "Экопатруль",
-      "description": "Природа и животные"
+      "description": "Природа, животные и экология",
+      "type": "original",
+      "status": "planned",
+      "ageRating": "pending"
+    },
+    {
+      "time": "11:00",
+      "title": "Мульт-истории",
+      "description": "Авторская и лицензированная анимация",
+      "type": "animation",
+      "status": "planned",
+      "ageRating": "pending"
     },
     {
       "time": "12:00",
       "title": "Парк открытий",
-      "description": "Познавательно-развлекательное шоу"
+      "description": "Познавательно-развлекательное шоу",
+      "type": "original",
+      "status": "planned",
+      "ageRating": "pending"
     },
     {
-      "time": "12:45",
+      "time": "13:00",
       "title": "Научная лаборатория",
-      "description": "Научные открытия"
+      "description": "Наука и объяснение интересных явлений",
+      "type": "original",
+      "status": "planned",
+      "ageRating": "pending"
     },
     {
       "time": "14:00",
       "title": "Семья в кадре",
-      "description": "Семейное шоу"
+      "description": "Семейные истории и творческие задания",
+      "type": "original",
+      "status": "planned",
+      "ageRating": "pending"
+    },
+    {
+      "time": "15:00",
+      "title": "Время приключений",
+      "description": "Подборка приключенческих историй с подтверждёнными правами",
+      "type": "licensed",
+      "status": "planned",
+      "ageRating": "pending"
     },
     {
       "time": "16:00",
       "title": "Что, зачем и почему?",
-      "description": "Познавательная викторина"
+      "description": "Викторина и ответы на вопросы зрителей",
+      "type": "original",
+      "status": "planned",
+      "ageRating": "pending"
     },
     {
-      "time": "17:05",
-      "title": "Три кота",
-      "description": "Анимационная программа"
+      "time": "17:00",
+      "title": "Мульт-час",
+      "description": "Анимационные выпуски из разрешённой коллекции",
+      "type": "licensed",
+      "status": "planned",
+      "ageRating": "pending"
+    },
+    {
+      "time": "18:00",
+      "title": "Игровая арена",
+      "description": "Загадки, конкурсы и командные игры",
+      "type": "original",
+      "status": "planned",
+      "ageRating": "pending"
+    },
+    {
+      "time": "19:00",
+      "title": "Гости нашей студии",
+      "description": "Интервью и знакомство с интересными профессиями",
+      "type": "original",
+      "status": "planned",
+      "ageRating": "pending"
     },
     {
       "time": "20:00",
-      "title": "Вечерний кинозал",
-      "description": "Материалы с подтверждёнными правами"
+      "title": "Большой мультсеанс",
+      "description": "Полнометражная анимация при наличии прав на показ",
+      "type": "licensed",
+      "status": "planned",
+      "ageRating": "pending"
     },
     {
-      "time": "21:00",
-      "title": "Спокойной ночи, малыши!",
-      "description": "Вечерняя передача"
+      "time": "21:30",
+      "title": "Спокойной ночи, друзья!",
+      "description": "Вечерняя история и спокойная программа",
+      "type": "original",
+      "status": "planned",
+      "ageRating": "pending"
     },
     {
       "time": "22:00",
-      "title": "Большой ночной мультсеанс",
-      "description": "Ночная подборка"
+      "title": "Вечерняя коллекция",
+      "description": "Повторы и авторские программы",
+      "type": "original",
+      "status": "planned",
+      "ageRating": "pending"
+    },
+    {
+      "time": "23:00",
+      "title": "Ночной кинозал",
+      "description": "Анимационные материалы с подтверждёнными правами",
+      "type": "licensed",
+      "status": "planned",
+      "ageRating": "pending"
     },
     {
       "time": "00:00",
-      "title": "Ночной кинозал",
-      "description": "Длинный выпуск или подборка"
+      "title": "Космические путешествия",
+      "description": "Познавательные истории о космосе",
+      "type": "original",
+      "status": "planned",
+      "ageRating": "pending"
     },
     {
-      "time": "03:45",
+      "time": "01:00",
+      "title": "Ночная мультподборка",
+      "description": "Повторы материалов из разрешённой коллекции",
+      "type": "licensed",
+      "status": "planned",
+      "ageRating": "pending"
+    },
+    {
+      "time": "02:00",
+      "title": "Легенды и открытия",
+      "description": "Сказочные и познавательные авторские истории",
+      "type": "original",
+      "status": "planned",
+      "ageRating": "pending"
+    },
+    {
+      "time": "03:00",
       "title": "Классика анимации",
-      "description": "Открытая лицензия или собственные материалы"
+      "description": "Короткометражная анимация с открытой лицензией",
+      "type": "licensed",
+      "status": "planned",
+      "ageRating": "pending"
+    },
+    {
+      "time": "04:00",
+      "title": "Ночные истории",
+      "description": "Спокойные короткие выпуски",
+      "type": "original",
+      "status": "planned",
+      "ageRating": "pending"
     }
-  ]
+  ],
+  "updatedAt": "2026-12-03"
 }
