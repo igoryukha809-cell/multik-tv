@@ -21,6 +21,7 @@ ORIGINAL_DIR="/usr/local/srs/originals"
 CAPTION_DIR="/usr/local/srs/objs/nginx/html/captions"
 WEATHER_FONT="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 
+prepare_festive_overlay() {
 # Calendar-driven holiday graphics are composited into the actual HLS video,
 # so they appear in every player, not only in the website's HTML overlay.
 FESTIVE_SVG="/tmp/multik-tv-festive-overlay.svg"
@@ -111,7 +112,10 @@ else
   rm -f "$FESTIVE_OVERLAY" "$FESTIVE_SVG"
   echo "FESTIVE: сегодня обычное оформление эфира."
 fi
+}
 
+prepare_festive_overlay
+FESTIVE_CHECK_DATE="$(date +%F)"
 if ! [[ "$HTTP_PORT" =~ ^[0-9]+$ ]]; then
   echo "Invalid PORT value: $HTTP_PORT" >&2
   exit 1
@@ -1174,6 +1178,12 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 || ${#PROGRAM_ITEMS
       fi
       while kill -0 "$FFMPEG_PID" 2>/dev/null; do
         current_date="$(date +%F)"
+        if [[ "$current_date" != "$FESTIVE_CHECK_DATE" ]]; then
+          FESTIVE_CHECK_DATE="$current_date"
+          echo "FESTIVE: календарная дата изменилась; обновляю оформление без остановки SRS."
+          result=128
+          break
+        fi
         current_clock="$(date '+%H:%M')"
         if (( WEATHER_READY )) && [[ "$current_date" != "$LAST_WEATHER_DATE" && ( "$current_clock" == "$WEATHER_TIME" || "$current_clock" > "$WEATHER_TIME" ) ]]; then
           echo "SCHEDULE: Moscow time $WEATHER_TIME reached; preparing today's weather while the main programme remains on air."
@@ -1271,6 +1281,12 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 || ${#PROGRAM_ITEMS
     wait "$FFMPEG_PID" 2>/dev/null || wait_result=$?
     if (( result == 0 )); then result=$wait_result; fi
     FFMPEG_PID=""
+    if (( result == 128 )); then
+      prepare_festive_overlay
+      write_health "recovering" "Refreshing calendar-based holiday graphics while keeping SRS running"
+      echo "FESTIVE: оформительская тема обновлена; запускаю следующий эфирный цикл."
+      continue
+    fi
     if (( result == 127 )) && [[ -n "${scheduled_weather_date:-}" ]]; then
       echo "SCHEDULE: airing weather programme for ${scheduled_weather_date:-unknown} (Europe/Moscow)."
       write_health "starting" "Switching to the scheduled daily weather programme"
