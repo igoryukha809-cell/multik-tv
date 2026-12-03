@@ -1,5 +1,10 @@
 name: AI broadcast audio-video diagnostics
 on:
+  push:
+    paths:
+      - ".github/workflows/broadcast-media-diagnostics.yml"
+      - "scripts/ai_broadcast_review.py"
+      - "scripts/broadcast_media_probe.py"
   workflow_dispatch:
   schedule:
     - cron: "*/15 * * * *"
