@@ -26,6 +26,7 @@
       <a href="programs.html">Передачи</a>
       <a href="news.html">Новости</a>
       <a href="channel.html">О канале</a>
+      <a href="partnership.html">Партнёрство</a>
     </nav>
   </div>
 </header>
@@ -121,6 +122,11 @@
       <a class="news-card" href="premieres.html"><span class="news-picture news-three"><b>ПРЕМЬЕРА</b><i>★</i></span><span class="news-text"><small>НОВЫЕ ВЫПУСКИ</small><strong>Новые выпуски в эфире</strong><span>Следите за обновлениями канала.</span></span></a>
     </div>
   </section>
+  <section class="schedule-banner" style="margin-top:42px">
+    <div><span class="section-kicker">РАЗВИВАЕМСЯ ВМЕСТЕ</span><h2>Партнёрам проекта</h2><p>Открыты к техническому, информационному и ресурсному сотрудничеству.</p></div>
+    <a href="partnership.html">Узнать о партнёрстве <b>→</b></a>
+    <span class="schedule-decoration" aria-hidden="true">✦</span>
+  </section>
   <div id="videoGrid" hidden></div>
 </main>
 
@@ -183,12 +189,12 @@
       const response = await fetch('./broadcast/status.json?ts='+Date.now(),{cache:'no-store'});
       if(!response.ok) throw new Error('HTTP '+response.status);
       const status = await response.json();
-      const active = status.streaming === true && status.activeItem;
-      $('liveState').textContent = active ? 'В ЭФИРЕ' : 'СИГНАЛ ПРОВЕРЯЕТСЯ';
+      const active = status.streaming === true && status.activeItem;\n      const testSignal = status.streaming === true && !status.activeItem;
+      $('liveState').textContent = active ? 'ПРОГРАММА В ЭФИРЕ' : (testSignal ? 'ТЕСТОВЫЙ HLS-СИГНАЛ' : 'СИГНАЛ ПРОВЕРЯЕТСЯ');
       $('screenTitle').textContent = active ? 'СЕЙЧАС В ЭФИРЕ' : 'МУЛЬТИК ТВ';
-      $('screenSubtitle').textContent = active ? (status.activeItem.title || 'Текущая передача') : 'Ожидаем подтверждение видеосигнала';
-      $('currentProgram').textContent = active ? (status.activeItem.title || 'Текущая передача') : 'Сигнал ещё не подтверждён';
-      $('liveMessage').textContent = status.message || (active ? 'Идёт передача.' : 'Сервер пока не подтвердил видеосигнал. Статус проверяется автоматически.');
+      $('screenSubtitle').textContent = active ? (status.activeItem.title || 'Текущая передача') : (testSignal ? 'Видеосервер передаёт тестовые сегменты; программа не подтверждена' : 'Ожидаем подтверждение видеосигнала');
+      $('currentProgram').textContent = active ? (status.activeItem.title || 'Текущая передача') : (testSignal ? 'Тестовый сигнал — без подтверждённой программы' : 'Сигнал ещё не подтверждён');
+      $('liveMessage').textContent = active ? (status.message || 'Идёт подтверждённая передача.') : (testSignal ? 'HLS-сегменты доступны, но сервер пока не назначил активную передачу. Это ещё не полноценный эфир.' : (status.message || 'Сервер пока не подтвердил видеосигнал. Статус проверяется автоматически.'));
     }catch(error){
       $('liveState').textContent='СТАТУС НЕДОСТУПЕН';
       $('screenSubtitle').textContent='Не удалось получить статус эфира';
