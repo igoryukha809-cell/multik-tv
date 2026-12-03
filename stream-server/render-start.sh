@@ -56,7 +56,7 @@ until (echo >/dev/tcp/127.0.0.1/1935) >/dev/null 2>&1; do
 done
 
 echo "SRS ready on HTTP port $HTTP_PORT."
-echo "Starting an explicit technical test signal while the open-license program downloads."
+echo "Starting a continuous maintenance slate while programme assets are prepared."
 
 play_maintenance_slate() {
   echo "В эфире: профилактическая заставка после запуска сервера."
@@ -64,9 +64,16 @@ play_maintenance_slate() {
     -i /usr/local/srs/maintenance.png \
     -f lavfi -i "anullsrc=channel_layout=stereo:sample_rate=44100" \
     -vf "drawtext=fontfile=${WEATHER_FONT}:text='УВАЖАЕМЫЕ ЗРИТЕЛИ!':fontcolor=0xffe65a:fontsize=58:x=(w-text_w)/2:y=205:shadowcolor=black@0.35:shadowx=3:shadowy=3,drawtext=fontfile=${WEATHER_FONT}:text='НА КАНАЛЕ ПРОВОДЯТСЯ':fontcolor=white:fontsize=42:x=(w-text_w)/2:y=300,drawtext=fontfile=${WEATHER_FONT}:text='ТЕХНИЧЕСКИЕ РАБОТЫ':fontcolor=0xffe65a:fontsize=54:x=(w-text_w)/2:y=365,drawtext=fontfile=${WEATHER_FONT}:text='ЭФИР СКОРО ВОЗОБНОВИТСЯ':fontcolor=white:fontsize=30:x=(w-text_w)/2:y=455,drawtext=fontfile=${WEATHER_FONT}:text='МУЛЬТИК ТВ  |  ВМЕСТЕ ИНТЕРЕСНЕЕ':fontcolor=0xe5ffef:fontsize=22:x=(w-text_w)/2:y=535" \
-    -t 12 -map 0:v:0 -map 1:a:0 -c:v libx264 -preset veryfast -tune zerolatency -pix_fmt yuv420p -r 25 -g 50 -b:v 1200k -maxrate 1200k -bufsize 2400k \
+    -map 0:v:0 -map 1:a:0 -c:v libx264 -preset veryfast -tune zerolatency -pix_fmt yuv420p -r 25 -g 50 -b:v 1200k -maxrate 1200k -bufsize 2400k \
     -c:a aac -b:a 96k -ar 44100 -ac 2 -shortest -f flv rtmp://127.0.0.1/live/multiktv
 }
+
+# Keep a real HLS video signal available while programme cards and the
+# continuous playlist are assembled. This avoids an empty HLS endpoint during
+# the lengthy first-start preparation phase.
+play_maintenance_slate &
+FFMPEG_PID=$!
+echo "STARTUP: continuous maintenance slate publisher started (pid=$FFMPEG_PID)."
 
 play_channel_ident() {
   echo "В эфире: фирменная заставка МУЛЬТИК ТВ с оригинальной музыкальной темой."
@@ -252,24 +259,15 @@ if [[ -n "$DOWNLOAD_PID" ]]; then
     if [[ -s "$PROGRAM_FILE" ]] && ! kill -0 "$DOWNLOAD_PID" 2>/dev/null; then
       if ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 "$PROGRAM_FILE" >/dev/null 2>&1; then
         echo "Externally licensed programme downloaded and validated."
-        kill "$FFMPEG_PID" 2>/dev/null || true
-        wait "$FFMPEG_PID" 2>/dev/null || true
-        FFMPEG_PID=""
         break
       fi
       echo "Downloaded file did not pass media validation; using original channel-made programmes."
       rm -f "$PROGRAM_FILE"
-      kill "$FFMPEG_PID" 2>/dev/null || true
-      wait "$FFMPEG_PID" 2>/dev/null || true
-      FFMPEG_PID=""
       break
     fi
     if ! kill -0 "$DOWNLOAD_PID" 2>/dev/null; then
       echo "Programme download failed; using original channel-made programmes."
       cat "$DOWNLOAD_LOG" || true
-      kill "$FFMPEG_PID" 2>/dev/null || true
-      wait "$FFMPEG_PID" 2>/dev/null || true
-      FFMPEG_PID=""
       break
     fi
     sleep 2
@@ -883,6 +881,13 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 || ${#PROGRAM_ITEMS
     exit 1
   fi
   echo "Единый файл готов; запускаю один циклический MP4-поток."
+  # Stop the preparation slate only after the complete programme file is ready.
+  if [[ -n "$FFMPEG_PID" ]]; then
+    echo "STARTUP: programme assets are ready; stopping the maintenance slate before the countdown."
+    kill "$FFMPEG_PID" 2>/dev/null || true
+    wait "$FFMPEG_PID" 2>/dev/null || true
+    FFMPEG_PID=""
+  fi
   # Define HLS probe targets before either the countdown or main publisher starts.
   manifest_url="http://127.0.0.1:${HTTP_PORT}/live/multiktv.m3u8"
   manifest_file="/tmp/multik-tv-live-check.m3u8"
