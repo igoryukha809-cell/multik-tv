@@ -42,7 +42,7 @@ jobs:
           SITE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
           set -euo pipefail
-          for page in index.html channel.html live.html online-catalog.html video-studio.html tv.html open-animation.html guide.html weather-show.html games.html playout.html premieres.html parent-guide.html archive.html broadcast-guide.html age-ratings.html multik-ai.html broadcast-assistant.html; do
+          for page in index.html channel.html live.html online-catalog.html video-studio.html tv.html open-animation.html guide.html weather-show.html games.html playout.html premieres.html parent-guide.html archive.html broadcast-guide.html age-ratings.html multik-ai.html broadcast-assistant.html partnership.html; do
             echo "Checking $page"
             curl --fail --silent --show-error --retry 5 --retry-delay 3 "$SITE_URL$page" -o /dev/null
           done
@@ -100,7 +100,11 @@ jobs:
           python - <<'PY'
           import json
           from pathlib import Path
-          status = json.loads(Path("/tmp/broadcast-status.json").read_text(encoding="utf-8"))
+          raw = Path("/tmp/broadcast-status.json").read_text(encoding="utf-8").strip()
+          # Remove a legacy literal backslash-n suffix without weakening JSON validation.
+          if raw.endswith(r"\\n"):
+              raw = raw[:-2].rstrip()
+          status = json.loads(raw)
           required = {"channel", "state", "checkedAt", "itemsChecked", "errors", "streaming"}
           missing = required - status.keys()
           if missing:
@@ -110,6 +114,8 @@ jobs:
               health = monitor.get("health") or {}
               if monitor.get("ok") is not True or health.get("streaming") is not True or health.get("status") != "live":
                   raise SystemExit("Live status requires a successful HLS monitor and a live health response.")
+              if not status.get("activeItem"):
+                  print("HLS transport is live, but no active programme is assigned; this is a test/maintenance signal, not a confirmed programme.")
 
           print(f"Broadcast status verified: {status['state']}; streaming={status['streaming']}")
           PY
