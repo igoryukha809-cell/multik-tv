@@ -239,21 +239,16 @@ programme_rating_for() {
 
 make_rated_programme() {
   local source="$1" output="$2" rating="$3"
-  echo "Готовлю выпуск с кратковременной возрастной маркировкой: $rating — ${source##*/}"
-  local badge_color="0x35a96b"
-  case "$rating" in
-    "6+") badge_color="0x2389bd" ;;
-    "12+") badge_color="0x7652b7" ;;
-  esac
-  # The preceding programme intro displays the same rating for 4 seconds.
-  # Keep the corner badge for the first 4 seconds of the actual programme:
-  # total continuous display is 8 seconds, then the badge disappears.
-  # It is placed top-left, away from the channel logo at top-right.
-  ffmpeg -hide_banner -nostdin -loglevel warning -y -i "$source" -loop 1 -framerate 25 -i /usr/local/srs/brand.png \
-    -filter_complex "[0:v]scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=25,drawbox=x=34:y=20:w=80:h=56:color=white:t=fill:enable='lt(t,4)',drawbox=x=24:y=32:w=100:h=32:color=white:t=fill:enable='lt(t,4)',drawbox=x=38:y=24:w=72:h=48:color=${badge_color}:t=fill:enable='lt(t,4)',drawbox=x=28:y=36:w=92:h=24:color=${badge_color}:t=fill:enable='lt(t,4)',drawtext=fontfile=${WEATHER_FONT}:text='${rating}':fontcolor=white:fontsize=27:borderw=1:bordercolor=0x17415a:x=64-text_w/2:y=34:enable='lt(t,4)'[base];[1:v]scale=112:112,format=rgba,colorchannelmixer=aa=0.88[logo];[base][logo]overlay=x=W-w-24:y=24:shortest=1[v]" \
-    -map "[v]" -map 0:a:0? \
-    -c:v libx264 -preset ultrafast -pix_fmt yuv420p -r 25 -g 50 \
-    -c:a aac -b:a 128k -ar 44100 -ac 2 -movflags +faststart "$output"
+  echo "Проверяю выпуск с маркировкой $rating: ${source##*/}"
+  # The programme intro immediately before this clip already displays the age
+  # rating. Keep the original, identically encoded MP4 instead of re-encoding
+  # every full programme during startup; this avoids a long silent preparation
+  # phase and keeps the concat playlist stream-copy compatible.
+  if [[ ! -s "$source" ]] || ! ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 "$source" >/dev/null 2>&1; then
+    echo "ERROR: исходный выпуск не прошёл проверку: ${source##*/}"
+    return 1
+  fi
+  ln -sfn "$source" "$output"
   ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 "$output" >/dev/null
 }
 make_programme_intro() {
