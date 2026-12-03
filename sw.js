@@ -1,4 +1,4 @@
-const CACHE = 'multik-tv-shell-v7';
+const CACHE = 'multik-tv-shell-v8';
 const CORE = [
   './',
   './index.html',
