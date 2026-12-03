@@ -1,7 +1,7 @@
 {
   "channel": "МУЛЬТИК ТВ",
   "state": "live",
-  "checkedAt": "2026-12-03T14:38:31Z",
+  "checkedAt": "2026-12-03T15:40:31Z",
   "activeItem": null,
   "itemsChecked": 1,
   "sourcesChecked": 1,
@@ -31,9 +31,9 @@
         "name": "media_segment_download",
         "attempts": [
           {
-            "url": "https://multik-tv-test-stream-yltl.onrender.com/live/multiktv-264.ts?hls_ctx=t3035o5x",
+            "url": "https://multik-tv-test-stream-yltl.onrender.com/live/multiktv-758.ts?hls_ctx=378tup8m",
             "http": 200,
-            "bytes": 276172
+            "bytes": 278052
           }
         ]
       }
@@ -44,8 +44,8 @@
       "streaming": true,
       "status": "live",
       "detail": "HLS media segment is advancing",
-      "updatedAt": "2026-12-03T14:38:24Z"
+      "updatedAt": "2026-12-03T15:40:28Z"
     },
     "ok": true
   }
-}
+}\n
