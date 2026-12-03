@@ -155,7 +155,7 @@ echo "Starting a continuous maintenance slate while programme assets are prepare
 
 play_maintenance_slate() {
   echo "В эфире: яркая мультяшная техническая заставка с мягкой анимацией логотипа."
-  ffmpeg -hide_banner -nostdin -loglevel warning -re \
+  exec ffmpeg -hide_banner -nostdin -loglevel warning -re \
     -f lavfi -i "color=c=0x8bdcf0:s=1280x720:r=25" \
     -f lavfi -i "anullsrc=channel_layout=stereo:sample_rate=44100" \
     -loop 1 -framerate 25 -i /usr/local/srs/brand.png \
