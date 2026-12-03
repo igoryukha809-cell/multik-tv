@@ -1,7 +1,7 @@
 {
   "channel": "МУЛЬТИК ТВ",
-  "state": "playlist_has_errors",
-  "checkedAt": "2026-12-03T12:59:58Z",
+  "state": "playlist_ready_server_required",
+  "checkedAt": "2026-12-03T13:56:39Z",
   "activeItem": null,
   "itemsChecked": 1,
   "sourcesChecked": 1,
@@ -12,11 +12,7 @@
       "detail": "HTTP 206, video/webm"
     }
   ],
-  "errors": [
-    "Запись 1: нет поля startAt",
-    "Запись 1: нет поля endAt",
-    "Запись 1: startAt/endAt должны быть ISO-датами с часовым поясом, endAt позже startAt"
-  ],
-  "message": "Проверка расписания или видеоссылок обнаружила ошибки. Эфир не запущен.",
+  "errors": [],
+  "message": "Плейлист и доступность источников прошли базовую проверку. Видеосервер не запущен; общего эфира пока нет.",
   "streaming": false
 }
