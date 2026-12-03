@@ -1114,7 +1114,7 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 || ${#PROGRAM_ITEMS
     scheduled_weather_date=""
     result=0
     FFMPEG_INPUTS=(-re -stream_loop -1 -i "$COMBINED_FILE" -loop 1 -framerate 20 -i /usr/local/srs/brand.png)
-    FILTER_GRAPH="[0:v]scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=25,drawtext=fontfile=${WEATHER_FONT}:text='ПРЯМОЙ ЭФИР':fontcolor=white:fontsize=17:box=1:boxcolor=0x14264dcc@0.8:boxborderw=8:x=24:y=24[base];[1:v]scale=112:112,format=rgba,colorchannelmixer=aa=0.90[logo];[base][logo]overlay=x=W-w-24+2*sin(t*0.8):y=24+2*sin(t*1.1):shortest=1[withlogo]"
+    FILTER_GRAPH="[0:v]scale=640:360:force_original_aspect_ratio=decrease,pad=640:360:(ow-iw)/2:(oh-ih)/2,fps=15,drawtext=fontfile=${WEATHER_FONT}:text='ПРЯМОЙ ЭФИР':fontcolor=white:fontsize=13:box=1:boxcolor=0x14264dcc@0.8:boxborderw=6:x=12:y=12[base];[1:v]scale=80:80,format=rgba,colorchannelmixer=aa=0.90[logo];[base][logo]overlay=x=W-w-12+2*sin(t*0.8):y=12+2*sin(t*1.1):shortest=1[withlogo]"
     if [[ -s "$FESTIVE_OVERLAY" ]]; then
       FFMPEG_INPUTS+=(-loop 1 -framerate 20 -i "$FESTIVE_OVERLAY")
       FILTER_GRAPH+=";[2:v]format=rgba[festive];[withlogo][festive]overlay=0:0:shortest=1[v]"
@@ -1124,8 +1124,8 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 || ${#PROGRAM_ITEMS
     ffmpeg -hide_banner -nostdin -loglevel info -report "${FFMPEG_INPUTS[@]}" \
       -filter_complex "$FILTER_GRAPH" \
       -map "[v]" -map 0:a:0? \
-      -c:v libx264 -preset ultrafast -tune zerolatency -threads 1 -pix_fmt yuv420p -r 20 -g 40 \
-      -b:v 450k -maxrate 450k -bufsize 900k \
+      -c:v libx264 -preset ultrafast -tune zerolatency -threads 1 -pix_fmt yuv420p -r 15 -g 30 \
+      -b:v 350k -maxrate 350k -bufsize 700k \
       -c:a aac -b:a 96k -ar 44100 -ac 2 \
       -f flv rtmp://127.0.0.1/live/multiktv &
     FFMPEG_PID=$!
