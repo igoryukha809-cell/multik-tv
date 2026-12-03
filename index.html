@@ -38,7 +38,34 @@ footer{background:#29234f;color:#e5e0f7;padding:24px 0;font-size:12px}.foot{disp
 @media(max-width:850px){.hero-showcase{grid-template-columns:1fr 1fr}.hero-feature{min-height:280px}.project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.news-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.home-main{padding-top:14px!important}.hero-showcase{grid-template-columns:1fr;gap:10px;margin-bottom:30px}.hero-feature{min-height:250px;border-radius:18px}.hero-side{grid-template-columns:1fr 1fr;grid-template-rows:none;gap:10px}.hero-tile{min-height:130px;padding:13px;border-radius:15px}.hero-tile>span{font-size:28px}.hero-tile b{font-size:13px}.hero-tile small{font-size:10px}.onair-grid{grid-template-columns:1fr}.onair-screen{min-height:190px}.live-info{padding:19px}.project-grid{gap:9px}.project-card{min-height:180px;padding:13px}.project-art{height:85px;font-size:48px}.project-card b{font-size:13px}.project-card small{font-size:10px}.news-grid{grid-template-columns:1fr 1fr;gap:9px}.news-art{height:95px;font-size:40px}.news-copy{padding:11px}.news-copy b{font-size:12px}.news-copy>span{font-size:10px}.section{margin-bottom:32px}.install-strip{padding:14px;align-items:flex-start;flex-direction:column}}
 @media(max-width:390px){.hero-title{font-size:32px}.news-grid{grid-template-columns:1fr}}
-</style>\n<style id="simple-channel-home">@media(min-width:651px){.nav{gap:26px}}@media(max-width:650px){.nav{overflow:visible;flex-wrap:wrap;white-space:normal;gap:12px 18px}}</style></head>
+</style>\n<style id="simple-channel-home">@media(min-width:651px){.nav{gap:26px}}@media(max-width:650px){.nav{overflow:visible;flex-wrap:wrap;white-space:normal;gap:12px 18px}}</style>
+<style id="cartoon-channel-redesign">
+:root{--ink:#29234f;--purple:#5940aa;--pink:#f06c9d;--line:#eeeaf6;--muted:#77718f}
+body{background:#faf9fd;color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.rainbow{height:8px;background:linear-gradient(90deg,#ff709c 0 20%,#ffca5c 20% 40%,#74d4b8 40% 60%,#65c8ec 60% 80%,#9b82ed 80%)}
+header{position:sticky;top:0;z-index:20;background:#ffffffed;backdrop-filter:blur(12px);border-bottom:1px solid #eeeaf5}
+.head{min-height:82px}.brand{font-size:25px;letter-spacing:-.7px;color:#5238a2}.brand-mark{width:50px;height:50px;border-radius:17px;box-shadow:0 5px 14px #7056b526}
+.nav{gap:9px;font-size:13px}.nav a{padding:10px 14px;border-radius:30px;transition:.2s}.nav a:hover{background:#f2edff;color:#6245b8}
+.home-main{padding-top:25px!important}.hero-showcase{grid-template-columns:1.8fr .72fr;gap:18px;margin-bottom:42px}
+.hero-feature{min-height:355px;border-radius:26px;padding:clamp(25px,4vw,52px);background:linear-gradient(115deg,#4b35a0,#7355c7 60%,#e76b9f);box-shadow:0 14px 35px #50369c20}
+.hero-feature:before{width:390px;height:390px;border-width:48px;right:-100px;bottom:-245px}
+.hero-feature:after{width:205px;height:205px;right:12%;top:-92px;box-shadow:0 0 0 24px #ffffff12,0 0 0 48px #ffffff0a}
+.hero-title{font-size:clamp(36px,5vw,62px);max-width:560px}.hero-description{font-size:16px;line-height:1.55}
+.hero-more{padding:13px 19px;box-shadow:0 5px 15px #21134b22}.hero-side{gap:18px}.hero-tile{border-radius:22px;padding:23px;position:relative;box-shadow:0 8px 22px #3c2c6c0b;transition:transform .2s}.hero-tile:hover{transform:translateY(-3px)}.hero-tile>span{font-size:43px}.hero-tile b{font-size:18px}
+.tile-mint{background:linear-gradient(135deg,#d9f8eb,#9ce3d5)}.tile-pink{background:linear-gradient(135deg,#ffe3ec,#f4b3ce)}
+.section{margin-bottom:48px}.section-head{margin-bottom:19px}.section-head h1,.section-head h2{font-size:clamp(26px,3vw,34px);letter-spacing:-.8px}.section-sub{font-size:13px}
+.onair-grid{grid-template-columns:1.55fr .85fr;gap:18px}.onair-screen{border-radius:23px;box-shadow:0 10px 25px #32265d18;min-height:270px}.screen-live{border-radius:30px;padding:7px 12px;box-shadow:0 3px 10px #21134b33}.screen-icon{display:inline-grid;place-items:center;width:82px;height:82px;border-radius:50%;background:#ffffff25;border:2px solid #ffffff75;font-size:35px;margin-bottom:10px;backdrop-filter:blur(4px)}
+.live-info{border-radius:23px;background:#fff;box-shadow:0 7px 25px #32265d0b;border:1px solid #f0edf6}.live-pill{background:#fff0f5}.live-info h3{font-size:24px}.watch-link{padding:12px 18px;border-radius:30px;box-shadow:0 5px 12px #6548b833;transition:.2s}.watch-link:hover{transform:translateY(-2px);background:#4f35a0}
+.project-grid{gap:17px}.project-card{min-height:235px;border-radius:22px;padding:18px;box-shadow:0 7px 20px #32265d0b;transition:transform .2s,box-shadow .2s}.project-card:hover{transform:translateY(-5px);box-shadow:0 14px 28px #32265d18}.project-art{height:125px;font-size:70px;filter:drop-shadow(0 7px 5px #33245c1a)}.project-card b{font-size:16px}.project-card small{font-size:12px}
+.news-grid{gap:17px}.news-card{border:0;border-radius:21px;box-shadow:0 7px 22px #32265d0b}.news-art{height:150px;font-size:62px}.news-copy{padding:17px}.news-copy b{font-size:16px}.news-copy>span{font-size:13px}
+.install-strip{border-radius:21px;background:linear-gradient(100deg,#f0eaff,#fff0f5);padding:22px 25px}.install-strip button{cursor:pointer;box-shadow:0 5px 12px #6245b833}
+footer{background:#2c2457;padding:29px 0}
+@media(max-width:850px){.hero-showcase{grid-template-columns:1.2fr .8fr}.project-grid{gap:10px}}
+@media(max-width:650px){.head{min-height:unset;padding:12px 0}.nav a{padding:7px 10px}.home-main{padding-top:14px!important}.hero-showcase{grid-template-columns:1fr;gap:12px}.hero-feature{min-height:275px;border-radius:21px}.hero-side{gap:10px}.hero-tile{border-radius:17px;min-height:140px}.hero-title{font-size:39px}.hero-description{font-size:13px}.section{margin-bottom:35px}.onair-screen{border-radius:19px;min-height:205px}.live-info{border-radius:19px}.project-card{border-radius:17px;min-height:188px}.project-art{height:94px;font-size:52px}.news-art{height:105px}.news-card{border-radius:16px}.news-copy{padding:12px}.install-strip{border-radius:17px}}
+@media(max-width:390px){.hero-title{font-size:34px}.hero-feature{min-height:250px}.hero-more{font-size:12px}}
+</style>
+
+</head>
 <body>
 <div class="rainbow"></div>
 <header><div class="wrap head">
