@@ -70,3 +70,26 @@
 #broadcastOverlay .channel-bug{top:18px!important;right:18px!important}
 #live-broadcast .premium-error{background:#000d!important}
 @media(max-width:600px){.premium-player-controls{padding:10px!important}#broadcastOverlay .channel-bug{top:10px!important;right:10px!important}}
+
+
+/* Viewer mode: clean, television-style presentation */
+html,body{min-height:100%;background:#000!important}
+body{margin:0!important;overflow-x:hidden}
+body>header,body>footer{display:none!important}
+body>main{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
+body>main>#live-broadcast{display:block!important;width:100%!important;max-width:1600px!important;margin:0 auto!important;padding:0!important}
+#live-broadcast>h2,
+#live-broadcast>.live-note,
+body>main>.screen,
+body>main>.layout{display:none!important}
+#live-broadcast>.screen{display:block!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#000!important;box-shadow:none!important}
+#live-broadcast .live-player{width:100%!important;aspect-ratio:16/9!important;max-height:100svh!important;min-height:0!important;margin:0 auto!important;border-radius:0!important}
+#liveHlsPlayer{object-fit:contain!important}
+#broadcastOverlay .channel-bug{top:2.5%!important;right:2.5%!important}
+.premium-player-controls{opacity:1!important;transform:none!important}
+@media(max-width:600px){
+ body>main{padding:0!important}
+ #live-broadcast .live-player{min-height:0!important;aspect-ratio:16/9!important}
+ #broadcastOverlay .channel-bug{top:3%!important;right:3%!important}
+ .premium-player-controls{padding:9px 10px!important}
+}
