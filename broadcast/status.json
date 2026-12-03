@@ -1,7 +1,7 @@
 {
   "channel": "МУЛЬТИК ТВ",
-  "state": "live",
-  "checkedAt": "2026-12-03T15:40:31Z",
+  "state": "test_signal",
+  "checkedAt": "2026-12-03T16:07:00Z",
   "activeItem": null,
   "itemsChecked": 1,
   "sourcesChecked": 1,
@@ -13,7 +13,7 @@
     }
   ],
   "errors": [],
-  "message": "Плейлист и декларации прав проверены. Видеосервер подтвердил работающий HLS-сигнал.",
+  "message": "Видеосервер передаёт тестовые HLS-сегменты. Активная программа не назначена; это не подтверждённый эфир передачи.",
   "streaming": true,
   "streamCheck": {
     "base_url": "https://multik-tv-test-stream-yltl.onrender.com",
@@ -31,7 +31,6 @@
         "name": "media_segment_download",
         "attempts": [
           {
-            "url": "https://multik-tv-test-stream-yltl.onrender.com/live/multiktv-758.ts?hls_ctx=378tup8m",
             "http": 200,
             "bytes": 278052
           }
@@ -44,8 +43,8 @@
       "streaming": true,
       "status": "live",
       "detail": "HLS media segment is advancing",
-      "updatedAt": "2026-12-03T15:40:28Z"
+      "updatedAt": "2026-12-03T16:07:00Z"
     },
     "ok": true
   }
-}\n
+}
