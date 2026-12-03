@@ -126,27 +126,6 @@ setInterval(updateMaintenanceSchedule,1000);
 const fitButton=document.getElementById('fitMode');
 const soundModeButton=document.getElementById('soundMode');
 const player=document.getElementById('player');
-// TV-style startup: start the live stream automatically, muted first because
-// mobile browsers block audible autoplay until the viewer interacts.
-player.autoplay=true; player.playsInline=true; player.preload='auto'; player.muted=true;
-async function startAutomaticPlayback(){
- try{await player.play(); statusEl.textContent='🟢 Эфир запущен автоматически. Звук можно включить кнопкой ниже.';}
- catch(error){statusEl.textContent='Поток найден. Нажмите «Включить звук» или Play, чтобы начать просмотр.';}
-}
-function selectRussianAudioTrack(){
- try{
-  if(hlsEngine&&Array.isArray(hlsEngine.audioTracks)){
-   const idx=hlsEngine.audioTracks.findIndex(t=>/^ru([,_-]|$)/i.test(t.lang||t.language||'')||/русск/i.test(t.name||''));
-   if(idx>=0)hlsEngine.audioTrack=idx;
-  }else if(player.audioTracks&&player.audioTracks.length){
-   for(let i=0;i<player.audioTracks.length;i++)if(/^ru([,_-]|$)/i.test(player.audioTracks[i].language||'')){player.audioTracks[i].enabled=true;break;}
-  }
- }catch(error){/* Browser exposes no selectable language tracks. */}
-}
-soundModeButton.addEventListener('click',async()=>{
- if(player.muted){player.muted=false;soundModeButton.textContent='🔇 Выключить звук';soundModeButton.setAttribute('aria-pressed','true');try{await player.play();}catch(error){statusEl.textContent='Нажмите Play в самом плеере.';}}
- else{player.muted=true;soundModeButton.textContent='🔊 Включить звук';soundModeButton.setAttribute('aria-pressed','false');}
-});
 const test=document.getElementById('testSignal');
 const statusEl=document.getElementById('status');
 const details=document.getElementById('details');
@@ -157,178 +136,123 @@ const onairClock=document.getElementById('onairClock');
 const onairProgram=document.getElementById('onairProgram');
 function updateOnAirClock(){if(onairClock)onairClock.textContent=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date())+' МСК';}
 updateOnAirClock();setInterval(updateOnAirClock,1000);
-function showOnAir(state){const active=state&&state.streaming===true;if(onairOverlay){onairOverlay.classList.toggle('visible',active);onairOverlay.setAttribute('aria-hidden',String(!active));}const title=state&&state.activeItem&&(state.activeItem.title||state.activeItem.name);if(onairProgram&&title)onairProgram.textContent=title;}
-let hlsEngine=null;
-let fallbackStarted=false;
-const maintenanceSoundButton=document.getElementById('maintenanceSound');
-let soundContext=null,soundTimer=null,soundEnabled=false;
-function playMaintenanceChime(){
- if(!soundEnabled||!soundContext||soundContext.state!=='running')return;
- const now=soundContext.currentTime;
- [[659.25,0],[783.99,.22],[987.77,.44]].forEach(([frequency,delay])=>{
-  const oscillator=soundContext.createOscillator(),gain=soundContext.createGain();
-  oscillator.type='sine';oscillator.frequency.setValueAtTime(frequency,now+delay);
-  gain.gain.setValueAtTime(.0001,now+delay);
-  gain.gain.exponentialRampToValueAtTime(.045,now+delay+.035);
-  gain.gain.exponentialRampToValueAtTime(.0001,now+delay+.48);
-  oscillator.connect(gain);gain.connect(soundContext.destination);
-  oscillator.start(now+delay);oscillator.stop(now+delay+.5);
- });
- soundTimer=setTimeout(playMaintenanceChime,9000);
+function showOnAir(active,title){if(onairOverlay){onairOverlay.classList.toggle('visible',!!active);onairOverlay.setAttribute('aria-hidden',String(!active));}if(onairProgram&&title)onairProgram.textContent=title;}
+let hlsEngine=null, reconnectTimer=null, connectionTimer=null, recoveryTimer=null;
+let reconnectAttempts=0, connecting=false, mediaReady=false, hasPlayed=false, lastProgressAt=Date.now(), streamUrl='';
+player.autoplay=true;player.playsInline=true;player.preload='auto';player.muted=true;
+function clearConnectionTimer(){if(connectionTimer){clearTimeout(connectionTimer);connectionTimer=null;}}
+function destroyHls(){if(recoveryTimer){clearTimeout(recoveryTimer);recoveryTimer=null;}if(hlsEngine){const old=hlsEngine;hlsEngine=null;try{old.destroy();}catch(e){}}}
+function showPlayer(){clearConnectionTimer();maintenance.classList.add('hidden');player.classList.remove('hidden');test.classList.add('hidden');placeholder.classList.add('hidden');}
+function scheduleReconnect(reason){
+ if(reconnectTimer)return;
+ const delay=Math.min(30000,2500*Math.pow(2,Math.min(reconnectAttempts,4)));
+ reconnectAttempts++;
+ statusEl.textContent='🟡 Восстанавливаем эфир… Повторная попытка через '+Math.ceil(delay/1000)+' сек.';
+ details.textContent=reason||'Плеер автоматически переподключается к круглосуточному эфирному потоку.';
+ reconnectTimer=setTimeout(()=>{reconnectTimer=null;connectStream();},delay);
 }
-function stopMaintenanceSound(){
- soundEnabled=false;
- if(soundTimer){clearTimeout(soundTimer);soundTimer=null;}
- if(maintenanceSoundButton){maintenanceSoundButton.textContent='♫ Включить звук';maintenanceSoundButton.setAttribute('aria-pressed','false');}
+function showMaintenance(message){
+ clearConnectionTimer();destroyHls();
+ try{player.pause();player.removeAttribute('src');player.load();}catch(e){}
+ player.classList.add('hidden');test.classList.add('hidden');placeholder.classList.add('hidden');
+ maintenance.classList.remove('hidden');showOnAir(false);
+ statusEl.textContent='🟡 Временно восстанавливаем сигнал. '+message;
+ details.textContent='Это не остановит повторные попытки: плеер сам подключится, когда видеосервер снова отдаст поток.';
+ scheduleReconnect(message);
 }
-async function enableMaintenanceSound(){
+async function startAutomaticPlayback(){
+ mediaReady=true;clearConnectionTimer();showPlayer();
+ try{await player.play();statusEl.textContent='🟢 Прямой эфир воспроизводится. Звук можно включить в плеере.';}
+ catch(error){statusEl.textContent='Поток готов. Нажмите Play в плеере, если воспроизведение не началось автоматически.';}
+}
+function selectRussianAudioTrack(){
  try{
-  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-  if(!AudioContextClass){maintenanceSoundButton.textContent='Звук не поддерживается';return false;}
-  if(!soundContext)soundContext=new AudioContextClass();
-  if(soundContext.state!=='running')await soundContext.resume();
-  if(soundContext.state!=='running')return false;
-  if(!soundEnabled){
-   soundEnabled=true;
-   maintenanceSoundButton.textContent='♫ Выключить звук';
-   maintenanceSoundButton.setAttribute('aria-pressed','true');
-   playMaintenanceChime();
+  if(hlsEngine&&Array.isArray(hlsEngine.audioTracks)){
+   const idx=hlsEngine.audioTracks.findIndex(t=>/^ru([,_-]|$)/i.test(t.lang||t.language||'')||/русск/i.test(t.name||''));
+   if(idx>=0)hlsEngine.audioTrack=idx;
+  }else if(player.audioTracks&&player.audioTracks.length){
+   for(let i=0;i<player.audioTracks.length;i++)if(/^ru([,_-]|$)/i.test(player.audioTracks[i].language||'')){player.audioTracks[i].enabled=true;break;}
   }
-  return true;
- }catch(error){return false;}
+ }catch(error){}
 }
-maintenanceSoundButton.addEventListener('click',async()=>{
- if(soundEnabled){stopMaintenanceSound();return;}
- if(!await enableMaintenanceSound())maintenanceSoundButton.textContent='Нажмите ещё раз для звука';
+soundModeButton?.addEventListener('click',async()=>{
+ player.muted=!player.muted;
+ soundModeButton.textContent=player.muted?'🔊 Включить звук':'🔇 Выключить звук';
+ soundModeButton.setAttribute('aria-pressed',String(!player.muted));
+ if(!player.paused) return;
+ try{await player.play();}catch(error){statusEl.textContent='Нажмите Play в самом плеере.';}
 });
-// Сначала пробуем включить звук автоматически. Если браузер запрещает
-// автозапуск со звуком, включаем его при первом касании/нажатии пользователя.
-(async()=>{
- const started=await enableMaintenanceSound();
- if(!started){
-  const unlock=async()=>{
-   if(maintenance.classList.contains('hidden'))return;
-   if(await enableMaintenanceSound()){
-    window.removeEventListener('pointerdown',unlock);
-    window.removeEventListener('keydown',unlock);
-    window.removeEventListener('touchstart',unlock);
-   }
-  };
-  window.addEventListener('pointerdown',unlock);
-  window.addEventListener('keydown',unlock);
-  window.addEventListener('touchstart',unlock,{passive:true});
- }
-})();
-fitButton.addEventListener('click',()=>{
+fitButton?.addEventListener('click',()=>{
  const crop=player.classList.toggle('crop');
  fitButton.textContent=crop?'Заполнить экран: вкл.':'Заполнить экран: выкл.';
  fitButton.setAttribute('aria-pressed',String(crop));
 });
-player.addEventListener('playing',()=>{clearTimeout(connectionWatchdog);statusEl.textContent='🟢 Видеопоток действительно воспроизводится.';details.textContent='Получены и воспроизводятся видеоданные. Эфир подтверждён самим плеером.';showOnAir({streaming:true,activeItem:{title:'МУЛЬТИК ТВ · Авторская программа'}});});
-player.addEventListener('waiting',()=>{statusEl.textContent='🟡 Буферизация видеопотока…';});
-player.addEventListener('error',()=>{if(!fallbackStarted) showTestSignal('Поток недоступен. Показываем тестовую заставку.');});
-function showTestSignal(message){
- if(fallbackStarted)return;
- fallbackStarted=true;
- showOnAir({streaming:false});
- if(hlsEngine){hlsEngine.destroy();hlsEngine=null;}
- player.pause(); player.removeAttribute('src'); player.load(); player.classList.add('hidden');
- test.classList.add('hidden'); placeholder.classList.add('hidden'); maintenance.classList.remove('hidden');
- statusEl.textContent='🟡 Профилактика: видеосервер временно недоступен. '+message;
- details.textContent='На канале отображается профилактическая заставка. Эфир проверится повторно автоматически.';
- // Повторная проверка после перезапуска сервера.
- setTimeout(()=>location.reload(),60000);
+player.addEventListener('playing',()=>{
+ hasPlayed=true;mediaReady=true;lastProgressAt=Date.now();clearConnectionTimer();
+ statusEl.textContent='🟢 Видеопоток действительно воспроизводится.';
+ details.textContent='Получены и воспроизводятся медиаданные. При обрыве плеер автоматически подключится снова.';
+ showOnAir(true,'МУЛЬТИК ТВ · Прямой эфир');
+});
+player.addEventListener('timeupdate',()=>{if(!player.paused&&!player.ended)lastProgressAt=Date.now();});
+player.addEventListener('waiting',()=>{statusEl.textContent='🟡 Буферизация эфира…';});
+player.addEventListener('stalled',()=>{statusEl.textContent='🟡 Поток задерживается. Проверяем соединение…';});
+player.addEventListener('error',()=>{if(!connecting)showMaintenance('Плеер потерял видеосигнал.');});
+window.addEventListener('online',()=>{if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null;}if(maintenance.classList.contains('hidden')===false)connectStream();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!player.paused&&Date.now()-lastProgressAt>20000)showMaintenance('Восстанавливаем поток после возвращения на страницу.');});
+async function loadHlsLibrary(){
+ if(window.Hls&&window.Hls.isSupported())return window.Hls;
+ let HlsClass=null,lastError=null;
+ for(const url of ['https://cdn.jsdelivr.net/npm/hls.js@1.6.13/+esm','https://esm.sh/hls.js@1.6.13']){
+  try{const mod=await import(url);HlsClass=mod.default||mod.Hls||null;if(HlsClass&&HlsClass.isSupported())return HlsClass;}catch(e){lastError=e;}
+ }
+ for(const url of ['https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js','https://unpkg.com/hls.js@1.6.13/dist/hls.min.js']){
+  try{await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=url;script.async=true;script.onload=resolve;script.onerror=()=>reject(new Error('HLS library unavailable'));document.head.appendChild(script);});if(window.Hls&&window.Hls.isSupported())return window.Hls;}catch(e){lastError=e;}
+ }
+ throw new Error('Не удалось загрузить HLS-плеер. '+(lastError?.message||''));
 }
-function showPlayer(){
- stopMaintenanceSound();
- if(fallbackStarted)return;
- maintenance.classList.add('hidden'); player.classList.remove('hidden'); test.classList.add('hidden'); placeholder.classList.add('hidden');
-}
-// Ограничиваем ожидание ответа: в мобильном браузере загрузка HLS-библиотеки
-// или манифеста может зависнуть без события ошибки.
-const connectionWatchdog=setTimeout(()=>{
- showTestSignal('Видеосервер не ответил за 90 секунд. Проверьте доступность потока и повторите подключение.');
-},90000);
-(async()=>{
+async function connectStream(){
+ if(connecting)return;
+ connecting=true;mediaReady=false;hasPlayed=false;clearConnectionTimer();destroyHls();
+ if(reconnectTimer){clearTimeout(reconnectTimer);reconnectTimer=null;}
+ statusEl.textContent='Подключаемся к эфирному серверу…';
  try{
-  // broadcast/status.json is a GitHub Pages schedule-validation report, not live server telemetry.
-  // Never use that stale static file to block a healthy HLS stream.
-  const configResponse=await fetch('./broadcast.json',{cache:'no-store'});
-  if(!configResponse.ok)throw Error('Не удалось загрузить конфигурацию канала');
+  const configResponse=await fetch('./broadcast.json?ts='+Date.now(),{cache:'no-store'});
+  if(!configResponse.ok)throw new Error('Не удалось загрузить настройки эфира');
   const config=await configResponse.json();
-  const state={streaming:false,activeItem:{title:'МУЛЬТИК ТВ · Авторская программа'}};
-  showOnAir(state);
-  if(config.streamUrl){
-   const url=new URL(config.streamUrl,location.href);
-   if(url.protocol!=='https:')throw Error('Для публичного эфира требуется HTTPS');
-   statusEl.textContent='Проверяем видеосервер…';
-   details.textContent=state.message||'Ожидаем подтверждения видеопотока.';
-   if(/\.m3u8($|[?#])/i.test(url.href)){
-    if(player.canPlayType('application/vnd.apple.mpegurl')){
-     showPlayer(); player.src=url.href;
-     player.addEventListener('loadedmetadata',()=>{selectRussianAudioTrack();details.textContent='Поток получен от видеосервера. Плеер запускает его автоматически без звука; при наличии русской аудиодорожки она выбирается первой.';startAutomaticPlayback();},{once:true});
-     player.addEventListener('error',()=>showTestSignal('HLS-поток не ответил.'),{once:true});
-    }else{
-     // Try independent HLS.js CDNs. A failed CDN must not leave the player
-     // waiting forever when the broadcast server is already publishing segments.
-     let HlsClass=null, libraryError=null;
-     for(const libraryUrl of [
-       'https://cdn.jsdelivr.net/npm/hls.js@1.5.20/+esm',
-       'https://esm.sh/hls.js@1.5.20'
-     ]){
-       try{
-         const loaded=await import(libraryUrl);
-         HlsClass=loaded.default||loaded.Hls||null;
-         if(HlsClass&&HlsClass.isSupported())break;
-         HlsClass=null;
-       }catch(error){libraryError=error;}
-     }
-     if(!HlsClass){
-       for(const scriptUrl of [
-         'https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js',
-         'https://unpkg.com/hls.js@1.5.20/dist/hls.min.js'
-       ]){
-         try{
-           await new Promise((resolve,reject)=>{
-             const script=document.createElement('script');
-             script.src=scriptUrl; script.async=true;
-             script.onload=resolve; script.onerror=()=>reject(new Error('Не загрузилась библиотека HLS'));
-             document.head.appendChild(script);
-           });
-           if(window.Hls&&window.Hls.isSupported()){HlsClass=window.Hls;break;}
-         }catch(error){libraryError=error;}
-       }
-     }
-     if(!HlsClass)throw Error('Не удалось загрузить видеоплеер HLS. '+(libraryError?.message||'Проверьте соединение.'));
-     showPlayer();
-     hlsEngine=new HlsClass({enableWorker:false,lowLatencyMode:false,liveSyncDurationCount:4,manifestLoadingMaxRetry:8,manifestLoadingRetryDelay:1000,manifestLoadingMaxRetryTimeout:8000,manifestLoadingTimeOut:15000,levelLoadingMaxRetry:8,levelLoadingRetryDelay:1000,levelLoadingMaxRetryTimeout:8000,fragLoadingMaxRetry:8,fragLoadingRetryDelay:1000,fragLoadingMaxRetryTimeout:8000});
-     hlsEngine.loadSource(url.href); hlsEngine.attachMedia(player);
-     hlsEngine.on(HlsClass.Events.MANIFEST_PARSED,()=>{
-      selectRussianAudioTrack();
-      details.textContent='HLS-манифест получен. Ожидаем начало воспроизведения; русская дорожка выбирается автоматически, если сервер её предоставляет.';
-      startAutomaticPlayback();
-     });
-     hlsEngine.on(HlsClass.Events.AUDIO_TRACKS_UPDATED,selectRussianAudioTrack);
-     hlsEngine.on(HlsClass.Events.ERROR,(_,data)=>{
-      if(data.fatal){
-       details.textContent='Ошибка HLS: '+(data.details||data.type||'неизвестная ошибка')+'. Повторяем подключение.';
-       if(data.type===HlsClass.ErrorTypes.NETWORK_ERROR)hlsEngine.startLoad();
-       else if(data.type===HlsClass.ErrorTypes.MEDIA_ERROR)hlsEngine.recoverMediaError();
-       else showTestSignal('Видеосервер пока недоступен.');
-      }
-     });
-     setTimeout(()=>{if(!player.readyState&&!fallbackStarted)showTestSignal('Поток не начал передавать медиаданные за 90 секунд.');},90000);
-    }
-   }else{
-    showPlayer();player.src=url.href;
-    player.addEventListener('loadedmetadata',()=>{selectRussianAudioTrack();startAutomaticPlayback();},{once:true});
-    player.addEventListener('error',()=>showTestSignal('Видеофайл недоступен.'),{once:true});
-   }
+  if(!config.streamUrl)throw new Error('Адрес видеопотока пока не указан');
+  const url=new URL(config.streamUrl,location.href);
+  if(url.protocol!=='https:')throw new Error('Для прямого эфира требуется защищённое HTTPS-соединение');
+  streamUrl=url.href;
+  player.muted=true;showPlayer();
+  connectionTimer=setTimeout(()=>{if(!mediaReady&&!hasPlayed)showMaintenance('Сервер не начал передавать видео вовремя.');},40000);
+  if(player.canPlayType('application/vnd.apple.mpegurl')){
+   player.src=streamUrl;
+   player.onloadedmetadata=()=>{selectRussianAudioTrack();startAutomaticPlayback();};
+   player.onerror=()=>showMaintenance('Не удалось прочитать HLS-поток в браузере.');
   }else{
-   showTestSignal('Адрес видеосервера не настроен.');
+   const HlsClass=await loadHlsLibrary();
+   hlsEngine=new HlsClass({enableWorker:true,lowLatencyMode:false,liveSyncDurationCount:4,maxLiveSyncPlaybackRate:1.15,manifestLoadingMaxRetry:10,manifestLoadingRetryDelay:1000,manifestLoadingMaxRetryTimeout:12000,manifestLoadingTimeOut:20000,levelLoadingMaxRetry:10,levelLoadingRetryDelay:1000,levelLoadingMaxRetryTimeout:12000,fragLoadingMaxRetry:10,fragLoadingRetryDelay:1000,fragLoadingMaxRetryTimeout:12000});
+   hlsEngine.loadSource(streamUrl);hlsEngine.attachMedia(player);
+   hlsEngine.on(HlsClass.Events.MANIFEST_PARSED,()=>{selectRussianAudioTrack();startAutomaticPlayback();});
+   hlsEngine.on(HlsClass.Events.AUDIO_TRACKS_UPDATED,selectRussianAudioTrack);
+   hlsEngine.on(HlsClass.Events.ERROR,(_,data)=>{
+    if(!data.fatal)return;
+    details.textContent='HLS сообщает об ошибке: '+(data.details||data.type||'неизвестная ошибка')+'. Пробуем восстановить соединение.';
+    if(data.type===HlsClass.ErrorTypes.NETWORK_ERROR){try{hlsEngine.startLoad();}catch(e){}}
+    else if(data.type===HlsClass.ErrorTypes.MEDIA_ERROR){try{hlsEngine.recoverMediaError();}catch(e){showMaintenance('Не удалось восстановить видеодекодер.');}}
+    else showMaintenance('Плеер перезапускает подключение к видеосерверу.');
+    if(recoveryTimer)clearTimeout(recoveryTimer);
+    recoveryTimer=setTimeout(()=>{if(!hasPlayed||Date.now()-lastProgressAt>20000)showMaintenance('HLS не восстановил передачу данных.');},18000);
+   });
   }
- }catch(error){clearTimeout(connectionWatchdog);showTestSignal(error.message);}
-})();</script></body></html>
+ }catch(error){showMaintenance(error.message||'Ошибка подключения.');}
+ finally{connecting=false;}
+}
+setInterval(()=>{
+ if(hasPlayed&&!player.paused&&!player.ended&&Date.now()-lastProgressAt>30000)showMaintenance('Новые видеоданные не поступали 30 секунд.');
+},10000);
+connectStream();
+;</script></body></html>
 <style>
 /* Единый логотип — единственный анимированный объект заставки */
 .maintenance:before,.maintenance:after{display:none!important}
