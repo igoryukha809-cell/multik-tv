@@ -1,18 +1,10 @@
 {
   "channel": "МУЛЬТИК ТВ",
   "state": "playlist_ready_server_required",
-  "checkedAt": "2026-12-03T13:59:14Z",
+  "checkedAt": "2026-12-03T14:02:30Z",
   "activeItem": null,
   "itemsChecked": 1,
-  "sourcesChecked": 1,
-  "sourceChecks": [
-    {
-      "title": "Pepper & Carrot — Episode 6: The Potion Contest (русская версия)",
-      "reachable": true,
-      "detail": "HTTP 206, video/webm"
-    }
-  ],
   "errors": [],
-  "message": "Плейлист и доступность источников прошли базовую проверку. Фактический видеосигнал проверяется отдельным мониторингом.",
+  "message": "Записи прошли проверку заполнения и декларации прав. Работающий видеосервер всё ещё необходим.",
   "streaming": false
 }
