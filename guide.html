@@ -59,7 +59,7 @@ async function drawSchedule(){
  try{
   const response=await fetch("./broadcast/schedule.json?ts="+Date.now(),{cache:"no-store"});
   if(!response.ok)throw Error("schedule unavailable");
-  const data=await response.json(),items=(data.items||[]).filter(x=>/^([01]\\d|2[0-3]):[0-5]\\d$/.test(x.time||"")).sort((a,b)=>a.time.localeCompare(b.time));
+  const data=await response.json(),items=(data.items||[]).filter(x=>/^([01]\d|2[0-3]):[0-5]\d$/.test(x.time||"")).sort((a,b)=>a.time.localeCompare(b.time));
   const scheduleZone=data.timezone||"Europe/Moscow",p=dateParts(now,scheduleZone),occurrences=[];
   for(let offset=-1;offset<=1;offset++){
    const day=new Date(Date.UTC(+p.year,+p.month-1,+p.day+offset));
@@ -78,7 +78,7 @@ async function drawSchedule(){
    if(current&&current.item.time===item.time&&current.item.title===item.title)row.classList.add("active");
    const t=document.createElement("div");t.className="time";
    const [h,min]=item.time.split(":").map(Number);
-   const start=wallTimeToDate(+p.year,+p.month-1+1,+p.day,h,min,scheduleZone);
+   const start=wallTimeToDate(+p.year,+p.month,+p.day,h,min,scheduleZone);
    t.textContent=start.toLocaleTimeString("ru-RU",{timeZone:zone,hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
    const body=document.createElement("div"),title=document.createElement("strong"),desc=document.createElement("small");
    title.textContent=item.title;desc.textContent=(item.description||"Программа канала")+" · "+(item.status==="planned"?"План выпуска":"Опубликовано");
