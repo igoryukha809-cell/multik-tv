@@ -297,7 +297,6 @@ make_next_program_card() {
     -c:a aac -b:a 96k -ar 44100 -ac 2 -shortest -movflags +faststart "$output"
   ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of csv=p=0 "$output" >/dev/null
 }
-
 make_channel_birthday_bumper() {
   local title_file="/tmp/channel-birthday-title.txt" sub_file="/tmp/channel-birthday-sub.txt"
   printf '%s\n' 'С ДНЁМ РОЖДЕНИЯ, НАШ КАНАЛ!' > "$title_file"
