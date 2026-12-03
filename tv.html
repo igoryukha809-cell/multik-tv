@@ -427,7 +427,7 @@ const biBlocks=[
  {from:23,to:6,label:'НОЧНОЙ РЕЖИМ',title:'Ночной повтор',sub:'Архивные и повторные выпуски по плану канала.'}
 ];
 const biTickerItems=['Новости канала: новые выпуски публикуются после проверки','Погода: прогноз по городам — в погодной рубрике','Творческая мастерская: присылай идеи без личных данных','«Звёздный выбор»: сезонная премия авторских проектов','Телепрограмма и архив доступны на сайте канала'];
-function updateBroadcastInfo(){const d=new Date(),h=d.getHours();const b=biBlocks.find(x=>x.from<x.to?h>=x.from&&h<x.to:h>=x.from||h<x.to)||biBlocks[0];const part=h>=6&&h<10?'morning':h>=10&&h<17?'day':h>=17&&h<23?'evening':'night';const overlay=document.getElementById('broadcastOverlay');if(overlay)overlay.dataset.daypart=part;const label=document.getElementById('biBlock');if(label)label.textContent=b.label;const title=document.getElementById('biTitle');if(title)title.textContent=b.title;const sub=document.getElementById('biSubtitle');if(sub)sub.textContent=b.sub;const ticker=document.getElementById('biTickerText');if(ticker)ticker.textContent=biTickerItems.join('  ✦  ');}
+function updateBroadcastInfo(){const d=new Date(),h=d.getHours();const b=biBlocks.find(x=>x.from<x.to?h>=x.from&&h<x.to:h>=x.from||h<x.to)||biBlocks[0];const part=h>=6&&h<10?'morning':h>=10&&h<17?'day':h>=17&&h<23?'evening':'night';const overlay=document.getElementById('broadcastOverlay');if(overlay){overlay.dataset.daypart=part;overlay.dataset.style=({morning:'nature',day:'science',evening:'games',night:'stories'})[part];}const label=document.getElementById('biBlock');if(label)label.textContent=b.label;const title=document.getElementById('biTitle');if(title)title.textContent=b.title;const sub=document.getElementById('biSubtitle');if(sub)sub.textContent=b.sub;const ticker=document.getElementById('biTickerText');if(ticker)ticker.textContent=biTickerItems.join('  ✦  ');}
 updateBroadcastInfo();setInterval(updateBroadcastInfo,30000);
 
 const overlay=document.getElementById('broadcastOverlay');
@@ -460,7 +460,7 @@ function applyBroadcastTheme(){
  const holiday=holidays.find(x=>x.test(m,d));
  const daypart=h>=6&&h<10?'morning':h>=10&&h<17?'day':h>=17&&h<23?'evening':'night';
  overlay.dataset.season=season.name;
- overlay.dataset.daypart=daypart;
+ overlay.dataset.daypart=daypart;overlay.dataset.style=({morning:'nature',day:'science',evening:'games',night:'stories'})[daypart];
  if(holiday)overlay.dataset.holiday=holiday.id;else delete overlay.dataset.holiday;
 }
 applyBroadcastTheme();
