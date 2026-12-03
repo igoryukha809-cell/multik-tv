@@ -21,6 +21,97 @@ ORIGINAL_DIR="/usr/local/srs/originals"
 CAPTION_DIR="/usr/local/srs/objs/nginx/html/captions"
 WEATHER_FONT="/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 
+# Calendar-driven holiday graphics are composited into the actual HLS video,
+# so they appear in every player, not only in the website's HTML overlay.
+FESTIVE_SVG="/tmp/multik-tv-festive-overlay.svg"
+FESTIVE_OVERLAY="/tmp/multik-tv-festive-overlay.png"
+FESTIVE_THEME="none"
+FESTIVE_LABEL=""
+FESTIVE_PRIMARY="#2877b8"
+FESTIVE_ACCENT="#f5d76e"
+FESTIVE_MOTIF="✦"
+month_day="$(date +%m%d)"
+month_day_num=$((10#$month_day))
+if (( month_day_num >= 1215 || month_day_num <= 114 )); then
+  FESTIVE_THEME="new-year"
+  FESTIVE_LABEL="НОВОГОДНИЙ ЭФИР"
+  FESTIVE_PRIMARY="#176a9b"
+  FESTIVE_ACCENT="#f7d96b"
+  FESTIVE_MOTIF="❄"
+elif (( month_day_num >= 220 && month_day_num <= 224 )); then
+  FESTIVE_THEME="february"
+  FESTIVE_LABEL="ПРАЗДНИЧНЫЙ ЭФИР"
+  FESTIVE_PRIMARY="#24528d"
+  FESTIVE_ACCENT="#d9e8ff"
+  FESTIVE_MOTIF="✦"
+elif (( month_day_num >= 306 && month_day_num <= 310 )); then
+  FESTIVE_THEME="march"
+  FESTIVE_LABEL="ВЕСЕННИЙ ПРАЗДНИЧНЫЙ ЭФИР"
+  FESTIVE_PRIMARY="#b84e86"
+  FESTIVE_ACCENT="#ffe08a"
+  FESTIVE_MOTIF="✿"
+elif (( month_day_num >= 429 && month_day_num <= 502 )); then
+  FESTIVE_THEME="may"
+  FESTIVE_LABEL="ПРАЗДНИЧНЫЙ ЭФИР"
+  FESTIVE_PRIMARY="#26836c"
+  FESTIVE_ACCENT="#f4dc79"
+  FESTIVE_MOTIF="✿"
+elif (( month_day_num >= 507 && month_day_num <= 510 )); then
+  FESTIVE_THEME="victory"
+  FESTIVE_LABEL="ПАМЯТНЫЙ ПРАЗДНИЧНЫЙ ЭФИР"
+  FESTIVE_PRIMARY="#8d352f"
+  FESTIVE_ACCENT="#f4d18a"
+  FESTIVE_MOTIF="★"
+elif (( month_day_num >= 611 && month_day_num <= 613 )); then
+  FESTIVE_THEME="june"
+  FESTIVE_LABEL="ПРАЗДНИЧНЫЙ ЭФИР"
+  FESTIVE_PRIMARY="#2877b8"
+  FESTIVE_ACCENT="#ffe08a"
+  FESTIVE_MOTIF="✦"
+elif (( month_day_num >= 830 && month_day_num <= 902 )); then
+  FESTIVE_THEME="knowledge"
+  FESTIVE_LABEL="С ДНЁМ ЗНАНИЙ!"
+  FESTIVE_PRIMARY="#2877b8"
+  FESTIVE_ACCENT="#f4c66b"
+  FESTIVE_MOTIF="✿"
+elif (( month_day_num >= 1116 && month_day_num <= 1118 )); then
+  FESTIVE_THEME="birthday"
+  FESTIVE_LABEL="ДЕНЬ РОЖДЕНИЯ КАНАЛА"
+  FESTIVE_PRIMARY="#7145a6"
+  FESTIVE_ACCENT="#ffdc83"
+  FESTIVE_MOTIF="✦"
+fi
+
+if [[ "$FESTIVE_THEME" != "none" ]]; then
+  cat > "$FESTIVE_SVG" <<EOF
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect x="0" y="0" width="1280" height="9" fill="$FESTIVE_PRIMARY" opacity="0.96"/>
+  <rect x="0" y="711" width="1280" height="9" fill="$FESTIVE_ACCENT" opacity="0.92"/>
+  <rect x="22" y="68" width="430" height="43" rx="20" fill="$FESTIVE_PRIMARY" fill-opacity="0.91" stroke="$FESTIVE_ACCENT" stroke-width="2"/>
+  <text x="42" y="97" font-family="DejaVu Sans" font-size="21" font-weight="bold" fill="#ffffff">$FESTIVE_LABEL</text>
+  <g fill="$FESTIVE_ACCENT" font-family="DejaVu Sans" font-weight="bold" opacity="0.92">
+    <text x="1192" y="112" font-size="35">$FESTIVE_MOTIF</text>
+    <text x="1217" y="180" font-size="22">$FESTIVE_MOTIF</text>
+    <text x="34" y="665" font-size="24">$FESTIVE_MOTIF</text>
+    <text x="1168" y="660" font-size="27">$FESTIVE_MOTIF</text>
+  </g>
+  <g fill="none" stroke="$FESTIVE_ACCENT" stroke-width="3" opacity="0.55">
+    <circle cx="1170" cy="245" r="13"/><circle cx="1205" cy="280" r="7"/>
+    <circle cx="84" cy="575" r="8"/><circle cx="112" cy="610" r="13"/>
+  </g>
+</svg>
+EOF
+  if rsvg-convert -w 1280 -h 720 "$FESTIVE_SVG" -o "$FESTIVE_OVERLAY"; then
+    echo "FESTIVE: эфирное оформление включено: $FESTIVE_THEME ($FESTIVE_LABEL)."
+  else
+    echo "WARNING: праздничная графика не собралась; основной эфир продолжится без неё."
+    rm -f "$FESTIVE_OVERLAY"
+  fi
+else
+  rm -f "$FESTIVE_OVERLAY" "$FESTIVE_SVG"
+  echo "FESTIVE: сегодня обычное оформление эфира."
+fi
+
 if ! [[ "$HTTP_PORT" =~ ^[0-9]+$ ]]; then
   echo "Invalid PORT value: $HTTP_PORT" >&2
   exit 1
@@ -297,8 +388,7 @@ download_dialogue_cartoon() {
     rm -f "$raw"
     return 1
   fi
-  if ! curl -fL --retry 3 --retry-delay 3 --connect-timeout 20 --max-time 120 \
-      -A "MultikTV/1.0 (open-license broadcast)" "$subtitle_url" -o "$srt"; then
+  if ! curl -fL --retry 3 --retry-delay 3 --connect-timeout 20 --max-time 120 \      -A "MultikTV/1.0 (open-license broadcast)" "$subtitle_url" -o "$srt"; then
     echo "Русские субтитры не получены; фильм останется без встроенных надписей."
     rm -f "$srt"
   elif ffmpeg -hide_banner -nostdin -loglevel error -y -i "$srt" "$vtt"; then
@@ -597,8 +687,7 @@ generate_weather_show() {
   done
 
   if (( count == 0 )); then
-    # Never invent forecast values. Preserve the scheduled slot with an honest fallback slate.
-    echo "Прогнозы недоступны; создаю погодную заставку без выдуманных данных."
+    # Never invent forecast values. Preserve the scheduled slot with an honest fallback slate.    echo "Прогнозы недоступны; создаю погодную заставку без выдуманных данных."
     clip="${WEATHER_DIR}/weather-unavailable.mp4"
     if ! ffmpeg -hide_banner -nostdin -loglevel error \
       -f lavfi -i "color=c=0x14558B:s=1280x720:r=25:d=12" \
@@ -897,8 +986,7 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 || ${#PROGRAM_ITEMS
       ffmpeg -hide_banner -nostdin -loglevel warning -re -i "/tmp/multik-tv-launch-countdown.mp4" \
           -map 0:v:0 -map 0:a:0 \
           -vf "scale=640:360:force_original_aspect_ratio=decrease,pad=640:360:(ow-iw)/2:(oh-ih)/2,fps=20" \
-          -c:v libx264 -preset ultrafast -tune zerolatency -threads 1 -pix_fmt yuv420p -r 20 -g 40 \
-          -b:v 1200k -maxrate 1200k -bufsize 2400k \
+          -c:v libx264 -preset ultrafast -tune zerolatency -threads 1 -pix_fmt yuv420p -r 20 -g 40 \          -b:v 1200k -maxrate 1200k -bufsize 2400k \
           -c:a aac -b:a 96k -ar 44100 -ac 2 \
           -f flv rtmp://127.0.0.1/live/multiktv &
       COUNTDOWN_PID=$!
@@ -989,8 +1077,16 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 || ${#PROGRAM_ITEMS
     echo "SCHEDULE: cycle start anchored at $schedule_cycle_started."
     scheduled_weather_date=""
     result=0
-    ffmpeg -hide_banner -nostdin -loglevel info -report -re -stream_loop -1 -i "$COMBINED_FILE" -loop 1 -framerate 20 -i /usr/local/srs/brand.png \
-      -filter_complex "[0:v]scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=25,drawtext=fontfile=${WEATHER_FONT}:text='ПРЯМОЙ ЭФИР':fontcolor=white:fontsize=17:box=1:boxcolor=0x14264dcc@0.8:boxborderw=8:x=24:y=24[base];[1:v]scale=112:112,format=rgba,colorchannelmixer=aa=0.90[logo];[base][logo]overlay=x=W-w-24+2*sin(t*0.8):y=24+2*sin(t*1.1):shortest=1[v]" \
+    FFMPEG_INPUTS=(-re -stream_loop -1 -i "$COMBINED_FILE" -loop 1 -framerate 20 -i /usr/local/srs/brand.png)
+    FILTER_GRAPH="[0:v]scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=25,drawtext=fontfile=${WEATHER_FONT}:text='ПРЯМОЙ ЭФИР':fontcolor=white:fontsize=17:box=1:boxcolor=0x14264dcc@0.8:boxborderw=8:x=24:y=24[base];[1:v]scale=112:112,format=rgba,colorchannelmixer=aa=0.90[logo];[base][logo]overlay=x=W-w-24+2*sin(t*0.8):y=24+2*sin(t*1.1):shortest=1[withlogo]"
+    if [[ -s "$FESTIVE_OVERLAY" ]]; then
+      FFMPEG_INPUTS+=(-loop 1 -framerate 20 -i "$FESTIVE_OVERLAY")
+      FILTER_GRAPH+=";[2:v]format=rgba[festive];[withlogo][festive]overlay=0:0:shortest=1[v]"
+    else
+      FILTER_GRAPH+=";[withlogo]null[v]"
+    fi
+    ffmpeg -hide_banner -nostdin -loglevel info -report "${FFMPEG_INPUTS[@]}" \
+      -filter_complex "$FILTER_GRAPH" \
       -map "[v]" -map 0:a:0? \
       -c:v libx264 -preset ultrafast -tune zerolatency -threads 1 -pix_fmt yuv420p -r 20 -g 40 \
       -b:v 450k -maxrate 450k -bufsize 900k \
@@ -1197,8 +1293,7 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 || ${#PROGRAM_ITEMS
     for ffmpeg_log in /usr/local/srs/ffmpeg-*.log; do
       [[ -f "$ffmpeg_log" ]] || continue
       tail -n 80 "$ffmpeg_log" || true
-    done
-    write_health "recovering" "Watchdog detected publisher or HLS failure; automatic restart scheduled"
+    done    write_health "recovering" "Watchdog detected publisher or HLS failure; automatic restart scheduled"
     echo "WATCHDOG: publisher stopped (code $result); retrying in ${restart_delay}s."
     sleep "$restart_delay"
     if (( restart_delay < 30 )); then
