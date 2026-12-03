@@ -42,10 +42,42 @@ jobs:
           SITE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
           set -euo pipefail
-          for page in index.html channel.html live.html online-catalog.html video-studio.html tv.html open-animation.html guide.html weather-show.html games.html playout.html premieres.html parent-guide.html archive.html broadcast-guide.html; do
+          for page in index.html channel.html live.html online-catalog.html video-studio.html tv.html open-animation.html guide.html weather-show.html games.html playout.html premieres.html parent-guide.html archive.html broadcast-guide.html age-ratings.html; do
             echo "Checking $page"
             curl --fail --silent --show-error --retry 5 --retry-delay 3 "$SITE_URL$page" -o /dev/null
           done
+          curl --fail --silent --show-error --retry 5 --retry-delay 3 "$SITE_URL/broadcast/schedule.json" -o /tmp/broadcast-schedule.json
+          python - <<'PY'
+          import json, re
+          from pathlib import Path
+          data = json.loads(Path("/tmp/broadcast-schedule.json").read_text(encoding="utf-8"))
+          items = data.get("items", [])
+          if not items:
+              raise SystemExit("Broadcast schedule is empty")
+          seen = set()
+          for item in items:
+              t = item.get("time", "")
+              if not re.fullmatch(r"(?:[01]\\d|2[0-3]):[0-5]\\d", t):
+                  raise SystemExit(f"Invalid schedule time: {t}")
+              if t in seen:
+                  raise SystemExit(f"Duplicate schedule time: {t}")
+              seen.add(t)
+              if not item.get("title") or item.get("status") not in ("planned", "published"):
+                  raise SystemExit(f"Invalid schedule entry: {item}")
+          print(f"Schedule verified: {len(items)} entries; timezone={data.get('timezone')}")
+          PY
+          curl --fail --silent --show-error --retry 5 --retry-delay 3 "$SITE_URL/guide.html" -o /tmp/guide.html
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("/tmp/guide.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.S | re.I)
+          if not scripts:
+              raise SystemExit("guide.html has no inline script")
+          Path("/tmp/guide-inline.js").write_text("\\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/guide-inline.js
+          echo "Shared TV schedule and guide JavaScript verified."
           curl --fail --silent --show-error --retry 5 --retry-delay 3 "$SITE_URL/playout.html" -o /tmp/playout.html
           grep -q 'intro-candidates' /tmp/playout.html
           grep -q 'Распознать заставку' /tmp/playout.html
