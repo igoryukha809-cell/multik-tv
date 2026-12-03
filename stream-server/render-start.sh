@@ -1018,7 +1018,7 @@ if (( PROGRAM_READY || LOCAL_COUNT > 0 || ORIGINAL_COUNT > 0 || ${#PROGRAM_ITEMS
     if kill -0 "$SRS_PID" 2>/dev/null; then
       ffmpeg -hide_banner -nostdin -loglevel warning -re \
           -f lavfi -i "color=c=0x183b70:s=640x360:r=20:d=300" \
-          -f lavfi -i "anullsrc=channel_layout=stereo:sample_rate=44100:d=300" \
+          -f lavfi -i "anullsrc=channel_layout=stereo:sample_rate=44100" \
           -vf "drawbox=x=0:y=0:w=640:h=8:color=0xffd35c:t=fill,drawbox=x=0:y=352:w=640:h=8:color=0x62d6df:t=fill,drawtext=fontfile=${WEATHER_FONT}:text='ВЕЩАНИЕ НАЧНЁТСЯ ЧЕРЕЗ':fontcolor=white:fontsize=24:x=(w-text_w)/2:y=92,drawtext=fontfile=${WEATHER_FONT}:text='МУЛЬТИК ТВ':fontcolor=0xffdf79:fontsize=38:x=(w-text_w)/2:y=145,drawtext=fontfile=${WEATHER_FONT}:text='%{eif\\:floor((300-t)/60)\\:d\\:2}\\:%{eif\\:mod(ceil(300-t)\\,60)\\:d\\:2}':fontcolor=white:fontsize=68:borderw=2:bordercolor=0x102044:x=(w-text_w)/2:y=205,drawtext=fontfile=${WEATHER_FONT}:text='ПРИЯТНОГО ПРОСМОТРА!':fontcolor=0xbdeeff:fontsize=17:x=(w-text_w)/2:y=310" \
           -map 0:v:0 -map 1:a:0 -t 300 \
           -c:v libx264 -preset ultrafast -tune zerolatency -threads 1 -pix_fmt yuv420p -r 20 -g 40 -b:v 450k -maxrate 450k -bufsize 900k \
