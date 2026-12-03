@@ -50,8 +50,8 @@ jobs:
       - name: Compile runtime auto-repair agent
         run: python -m py_compile scripts/stream_autorepair.py
 
-      - name: Compile AI repair agent
-        run: python -m py_compile scripts/ai_stream_repair.py
+      - name: Compile all Python tools
+        run: python -m compileall -q scripts
 
       - name: Check shell script syntax
         run: |
