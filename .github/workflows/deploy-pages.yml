@@ -102,7 +102,7 @@ jobs:
           from pathlib import Path
           raw = Path("/tmp/broadcast-status.json").read_text(encoding="utf-8").strip()
           # Remove a legacy literal backslash-n suffix without weakening JSON validation.
-          if raw.endswith(r"\\n"):
+          if raw.endswith(r"\n"):
               raw = raw[:-2].rstrip()
           status = json.loads(raw)
           required = {"channel", "state", "checkedAt", "itemsChecked", "errors", "streaming"}
