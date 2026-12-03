@@ -189,7 +189,8 @@
       const response = await fetch('./broadcast/status.json?ts='+Date.now(),{cache:'no-store'});
       if(!response.ok) throw new Error('HTTP '+response.status);
       const status = await response.json();
-      const active = status.streaming === true && status.activeItem;\n      const testSignal = status.streaming === true && !status.activeItem;
+      const active = status.streaming === true && status.activeItem;
+      const testSignal = status.streaming === true && !status.activeItem;
       $('liveState').textContent = active ? 'ПРОГРАММА В ЭФИРЕ' : (testSignal ? 'ТЕСТОВЫЙ HLS-СИГНАЛ' : 'СИГНАЛ ПРОВЕРЯЕТСЯ');
       $('screenTitle').textContent = active ? 'СЕЙЧАС В ЭФИРЕ' : 'МУЛЬТИК ТВ';
       $('screenSubtitle').textContent = active ? (status.activeItem.title || 'Текущая передача') : (testSignal ? 'Видеосервер передаёт тестовые сегменты; программа не подтверждена' : 'Ожидаем подтверждение видеосигнала');
