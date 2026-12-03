@@ -1,0 +1,22 @@
+/* Shared playful TV identity for inner pages */
+:root{--tv-ink:#29234f;--tv-purple:#5940aa;--tv-pink:#f06c9d;--tv-line:#eeeaf6;--tv-muted:#77718f}
+html{scroll-behavior:smooth}body{background:#faf9fd!important;color:var(--tv-ink)!important;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif!important}
+.rainbow{height:8px!important;background:linear-gradient(90deg,#ff709c 0 20%,#ffca5c 20% 40%,#74d4b8 40% 60%,#65c8ec 60% 80%,#9b82ed 80%)!important}
+header{background:#fff!important;border-bottom:1px solid var(--tv-line)!important}
+header,main,footer{max-width:1160px!important}
+header{position:relative}
+.nav{gap:9px!important}.nav a{color:#55428d!important;padding:9px 13px;border-radius:30px;transition:.2s}.nav a:hover{background:#f2edff;color:var(--tv-purple)!important}
+main{padding-top:24px!important;padding-bottom:48px!important}
+.hero{border-radius:23px!important;background:linear-gradient(115deg,#4b35a0,#7355c7 60%,#e76b9f)!important;color:#fff!important;box-shadow:0 12px 30px #50369c18}
+.hero p{color:#f1eaff!important}
+.card,.panel{background:#fff!important;color:var(--tv-ink)!important;border:1px solid var(--tv-line)!important;border-radius:19px!important;box-shadow:0 7px 22px #32265d0b!important}
+.muted,.small{color:var(--tv-muted)!important}
+h1,h2,h3{letter-spacing:-.5px}
+button,a.btn{background:var(--tv-purple)!important;color:white!important;border-radius:25px!important;box-shadow:0 4px 12px #6245b822}
+button.secondary{background:#f0ebfb!important;color:var(--tv-ink)!important;box-shadow:none}
+.item{border:1px solid var(--tv-line)!important;border-radius:15px!important;background:#fff}
+.item.active{border:2px solid var(--tv-purple)!important;background:#f7f2ff!important}
+.time,.now,.item.active .time{color:var(--tv-purple)!important}
+input,select,textarea{border:1px solid #ded7ec!important;border-radius:11px!important;background:#fff}
+footer{background:#2c2457!important;color:#e5e0f7!important}
+@media(max-width:650px){header,main,footer{padding-left:14px!important;padding-right:14px!important}.nav{gap:7px!important}.nav a{padding:7px 10px}.hero{padding:21px!important}}
