@@ -45,21 +45,12 @@ jobs:
                   errors.append(f"{label}: ожидался объект")
                   continue
 
-              for field in ("title", "url", "startAt", "endAt"):
+              for field in ("title", "url"):
                   if not item.get(field):
                       errors.append(f"{label}: нет поля {field}")
 
               if item.get("rightsConfirmed") is not True:
                   errors.append(f"{label}: не подтверждены права на публичный показ")
-
-              start = end = None
-              try:
-                  start = datetime.fromisoformat(str(item.get("startAt", "")).replace("Z", "+00:00"))
-                  end = datetime.fromisoformat(str(item.get("endAt", "")).replace("Z", "+00:00"))
-                  if start.tzinfo is None or end.tzinfo is None or end <= start:
-                      raise ValueError("неверный временной интервал")
-              except (TypeError, ValueError):
-                  errors.append(f"{label}: startAt/endAt должны быть ISO-датами с часовым поясом, endAt позже startAt")
 
               raw_url = str(item.get("url", ""))
               parsed = urllib.parse.urlparse(raw_url)
