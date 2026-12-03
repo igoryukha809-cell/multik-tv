@@ -80,10 +80,10 @@ footer{background:#29234f;color:#e5e0f7;padding:24px 0;font-size:12px}.foot{disp
       if(!response.ok) throw new Error('HTTP '+response.status);
       const status = await response.json();
       const active = status.streaming === true && status.activeItem;
-      $('liveState').textContent = active ? 'В ЭФИРЕ' : 'ЭФИР ГОТОВИТСЯ';
+      $('liveState').textContent = active ? 'В ЭФИРЕ' : 'СИГНАЛ ПРОВЕРЯЕТСЯ';
       $('screenTitle').textContent = active ? 'СЕЙЧАС В ЭФИРЕ' : 'МУЛЬТИК ТВ';
-      $('screenSubtitle').textContent = active ? (status.activeItem.title || 'Текущая передача') : 'Статус проверяется автоматически';
-      $('currentProgram').textContent = active ? (status.activeItem.title || 'Текущая передача') : 'Трансляция готовится';
+      $('screenSubtitle').textContent = active ? (status.activeItem.title || 'Текущая передача') : 'Ожидаем подтверждение видеосигнала';
+      $('currentProgram').textContent = active ? (status.activeItem.title || 'Текущая передача') : 'Сигнал ещё не подтверждён';
       $('liveMessage').textContent = status.message || (active ? 'Идёт передача.' : 'Сервер пока не подтвердил видеосигнал. Статус проверяется автоматически.');
     }catch(error){
       $('liveState').textContent='СТАТУС НЕДОСТУПЕН';
