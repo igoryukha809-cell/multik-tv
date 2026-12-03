@@ -62,7 +62,7 @@ footer{background:#29234f;color:#e5e0f7;padding:24px 0;font-size:12px}.foot{disp
       const r=await fetch('./broadcast/schedule.json?ts='+Date.now(),{cache:'no-store'});
       if(!r.ok)throw new Error('schedule unavailable');
       const data=await r.json(),scheduleZone=data.timezone||'Europe/Moscow';
-      const items=(data.items||[]).filter(x=>/^([01]\\d|2[0-3]):[0-5]\\d$/.test(x.time||'')).sort((a,b)=>a.time.localeCompare(b.time));
+      const items=(data.items||[]).filter(x=>/^([01]\d|2[0-3]):[0-5]\d$/.test(x.time||'')).sort((a,b)=>a.time.localeCompare(b.time));
       const partsAt=(date,zone)=>new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(date).reduce((o,p)=>(o[p.type]=p.value,o),{});
       const wallDate=(y,m,d,h,min,zone)=>{let guess=Date.UTC(y,m-1,d,h,min);for(let i=0;i<3;i++){const p=partsAt(new Date(guess),zone),actual=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute);guess+=Date.UTC(y,m-1,d,h,min)-actual;}return new Date(guess);};
       const localZone=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
