@@ -1,51 +1,10 @@
 {
   "channel": "МУЛЬТИК ТВ",
-  "state": "live",
-  "checkedAt": "2026-12-05T11:59:19Z",
+  "state": "playlist_ready_server_required",
+  "checkedAt": "2026-12-05T12:39:52Z",
   "activeItem": null,
   "itemsChecked": 1,
-  "sourcesChecked": 1,
-  "sourceChecks": [
-    {
-      "title": "Pepper & Carrot — Episode 6: The Potion Contest (русская версия)",
-      "reachable": true,
-      "detail": "HTTP 206, video/webm"
-    }
-  ],
   "errors": [],
-  "message": "Плейлист и декларации прав проверены. Видеосервер подтвердил работающий HLS-сигнал.",
-  "streaming": true,
-  "streamCheck": {
-    "base_url": "https://multik-tv-test-stream-yltl.onrender.com",
-    "checks": [
-      {
-        "name": "health",
-        "http": 200
-      },
-      {
-        "name": "hls_media_entries",
-        "found": 5,
-        "playlist_errors": []
-      },
-      {
-        "name": "media_segment_download",
-        "attempts": [
-          {
-            "url": "https://multik-tv-test-stream-yltl.onrender.com/live/multiktv-228.ts?hls_ctx=4xt13522",
-            "http": 200,
-            "bytes": 173524
-          }
-        ]
-      }
-    ],
-    "diagnosis": [],
-    "health": {
-      "service": "multik-tv",
-      "streaming": true,
-      "status": "live",
-      "detail": "HLS media segment is advancing",
-      "updatedAt": "2026-12-05T11:59:18Z"
-    },
-    "ok": true
-  }
-}\n
+  "message": "Записи прошли проверку заполнения и декларации прав. Работающий видеосервер всё ещё необходим.",
+  "streaming": false
+}
